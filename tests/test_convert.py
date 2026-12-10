@@ -35,6 +35,20 @@ class Numbering(unittest.TestCase):
         self.assertIn("margin-left:5em", out)
 
 
+class Hanging(unittest.TestCase):
+    def test_jie_marker_and_following_paragraph(self):
+        out = conv("**解**：不对。\n\n原电池中阳极是负极。\n\n#### 下一题")
+        self.assertIn("class='numitem jie'", out)
+        self.assertIn("<b>解</b>：", out)
+        self.assertIn("<p style='margin-left:2em'>原电池中阳极是负极。</p>", out)
+        self.assertIn("<h4>下一题</h4>", out)
+
+    def test_lian_answers_split_per_line(self):
+        out = conv("练 6：A。\n练 7：B。")
+        self.assertEqual(out.count("class='numitem lian'"), 2)
+        self.assertIn("<span class='n'>练 7：</span>", out)
+
+
 class Blocks(unittest.TestCase):
     def test_lesson_block(self):
         out = conv("<!-- 讲解 -->\n说明\n<!-- /讲解 -->")

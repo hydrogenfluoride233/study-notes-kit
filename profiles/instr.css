@@ -46,3 +46,6 @@ hr { border: none; height: 10px; margin: 0; }
 .toc .dots { flex: 1 1 auto; border-bottom: 1px dotted #9a9a9a; margin: 0 6px 4px; min-width: 16px; }
 .toc .pn { font-variant-numeric: tabular-nums; }
 .toc .grp { break-inside: avoid; }
+
+/* 表格：折行时各行等长；列宽由 js/fit_tables.js 按内容收窄（instr.toml 的 fit_tables） */
+th, td { text-wrap: balance; }

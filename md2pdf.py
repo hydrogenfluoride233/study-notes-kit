@@ -123,7 +123,7 @@ def is_chapter(text):
 
 def convert(md, base, cfg):
     num_re, num_cont = NUM_RE, NUM_CONT
-    para_stop = re.compile(r"(#|\||- |> |---|<!|" + num_cont + r"|（\d+）|[①-⑳])")
+    para_stop = re.compile(r"(#|\||- |> |---|<!|" + num_cont + r"|（\d+）|[①-⑳]|\*\*解\*\*：|练 \d+：)")
     blank = cfg.get("blank", False)
 
     out, lines, i = [], md.split("\n"), 0
@@ -239,6 +239,22 @@ def convert(md, base, cfg):
             ensureq()
             out.append(f"<div class='numitem' style='margin-left:1em'><span class='n'>{m.group(1)}.&nbsp;</span><span class='tx'>{inline(m.group(2))}</span></div>")
             sub = 2; i += 1; continue
+        # 「解：」：标记悬挂，折行与其后各段对齐到冒号后，直到下一个标题
+        m = re.match(r"^\*\*解\*\*：\s*(.*)$", l)
+        if m:
+            ensureq()
+            buf = [inline(m.group(1))] if m.group(1) else []
+            i += 1
+            while i < len(lines) and lines[i].strip() and not para_stop.match(lines[i].strip()):
+                buf.append(inline(lines[i].strip())); i += 1
+            out.append(f"<div class='numitem jie'><span class='n'><b>解</b>：</span><span class='tx'>{'<br>'.join(buf)}</span></div>")
+            sub = 2; continue
+        # 答案「练 N：」：标记悬挂，折行对齐到冒号后
+        m = re.match(r"^(练 \d+：)\s*(.*)$", l)
+        if m:
+            ensureq()
+            out.append(f"<div class='numitem lian'><span class='n'>{m.group(1)}</span><span class='tx'>{inline(m.group(2))}</span></div>")
+            i += 1; continue
         m = re.match(r"^(（\d+）)\s*(.*)$", l)
         if m:
             ensureq()
@@ -304,11 +320,12 @@ def expand_includes(md, base):
     return re.sub(r"^<!-- include (.+?) -->\s*$", _include, md, flags=re.M)
 
 
-def build_html(body, katex_dir, css):
+def build_html(body, katex_dir, css, script=""):
     katex_css = katex_dir / "node_modules/katex/dist/katex.min.css"
+    js = f"<script>{script}</script>" if script else ""
     return (f"<!doctype html><html><head><meta charset='utf-8'>"
             f"<link rel='stylesheet' href='{katex_css.as_uri()}'><style>{css}</style></head>"
-            f"<body>{body}</body></html>")
+            f"<body>{body}{js}</body></html>")
 
 
 def print_pdf(edge, html_path, dst):
@@ -369,7 +386,10 @@ def main(argv=None):
     base_css = HERE / "css" / "base.css"
     if base_css.exists():
         css = base_css.read_text(encoding="utf-8") + "\n" + css
-    doc = build_html(body, katex_dir, css)
+    script = ""
+    if cfg.get("fit_tables", False):
+        script = (HERE / "js" / "fit_tables.js").read_text(encoding="utf-8")
+    doc = build_html(body, katex_dir, css, script)
 
     html_path = pathlib.Path(tempfile.gettempdir()) / "pdfrender" / (
         hashlib.md5(str(src.resolve()).encode()).hexdigest()[:12] + "-kit.html")

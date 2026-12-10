@@ -132,3 +132,12 @@ python -m unittest discover tests
 ## 现状
 
 仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile jiajiao`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
+
+## 使用许可
+
+| 内容 | 许可 |
+|---|---|
+| 代码：`md2pdf.py`、`toc.py`、`figures/`、`katex/render.js`、`css/`、`profiles/`、`tests/` | MIT，见 [LICENSE](LICENSE) |
+| 文档：`笔记规范.md`、`样例-色谱第14章.md`、`README.md`、`setup.md` | CC BY-NC-SA 4.0，见 [LICENSE-docs](LICENSE-docs) |
+
+KaTeX 不入库，由 `npm` 安装，按它自己的 MIT 许可使用。
