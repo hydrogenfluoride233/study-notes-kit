@@ -104,11 +104,22 @@ css/base.css         共用骨架
 profiles/            版式：instr、jiajiao 各一套 toml + css
 katex/render.js      公式渲染（node，按需载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
+figures/             课件插图：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边
 setup.md             环境与安装
 tests/               核心解析的单元测试
 笔记规范.md           总结的写法与结构
 样例-色谱第14章.md    写法样例
 ```
+
+## 课件插图
+
+| 步骤 | 命令 |
+|---|---|
+| 渲染课件页成 PNG | `powershell.exe -ExecutionPolicy Bypass -File figures\render.ps1 -Pdf <绝对路径> -OutDir <绝对路径> -Pages 12,15 -Width 1500` |
+| 按比例裁图 | `python figures\crop.py page.png out.png x0 y0 x1 y1`（0–1 比例） |
+| 查有没有裁掉内容 | `python figures\checkedge.py <图或目录>`，只出候选，要人眼确认 |
+
+`render.ps1` 用 Windows 自带的 `Windows.Data.Pdf`，路径必须是全反斜杠的绝对路径。
 
 ## 测试
 
@@ -120,4 +131,4 @@ python -m unittest discover tests
 
 ## 现状
 
-仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，`仪器分析\tools\` 的两份旧脚本留作存档、不再改。家教从下一份材料起用 `--profile jiajiao`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
+仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile jiajiao`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
