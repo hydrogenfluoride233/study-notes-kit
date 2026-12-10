@@ -7,18 +7,15 @@
 
     name       显示名
     css        相对 profiles/ 的样式表
-    numbered   一级条目写法：dot 认 `1. `（点后空格），paren 认 `1)`
     mhchem     化学式 $\\ce{…}$ 与等号条件宏 \\eq{…}
     blank      答题留白 <!-- 空 1/2/3 -->，加 end 去掉虚线
-    quiz       块外题头前缀（默认 `**练 `），单独成蓝框
-    katex      可选，KaTeX 安装目录（含 node_modules/katex），默认仓库根 katex/
-    edge       可选，Edge 可执行文件路径
+
+一级条目固定认 `1. `（点后空格）。
 
 开关:
     --quick          讲解块、练习块一起去掉（速查版）
     --katex DIR      覆盖 KaTeX 目录
     --edge EXE       覆盖 Edge 路径
-    --html PATH      把中间 HTML 留在这个路径（排查版式用）
 """
 import argparse
 import hashlib
@@ -42,11 +39,9 @@ EDGE_CANDIDATES = (
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 )
 
-# 一级条目：正则、正文行终止用的同一模式、显示时统一成 `1.`
-NUM_STYLES = {
-    "dot": (r"^(\d+)\.\s+(.*)$", r"\d+\.\s"),
-    "paren": (r"^(\d+)\)\s*(.*)$", r"\d+\)\s"),
-}
+# 一级条目：`1. `（点后空格）；正文行终止与条目用同一模式
+NUM_RE = r"^(\d+)\.\s+(.*)$"
+NUM_CONT = r"\d+\.\s"
 
 
 def load_profile(name):
@@ -67,23 +62,19 @@ def load_profile(name):
         sys.exit(f"版式样式表不存在：{css_path}")
     cfg["_css_path"] = css_path
     cfg["_dir"] = path.parent
-    cfg.setdefault("numbered", "dot")
-    if cfg["numbered"] not in NUM_STYLES:
-        sys.exit(f"{path.name}: numbered 只能是 {', '.join(NUM_STYLES)}")
     return cfg
 
 
-def resolve_dir(value, cfg, env, default):
-    """命令行 > 版式 > 环境变量 > 默认值。"""
-    candidates = [value, cfg.get(env.lower()), os.environ.get(env), default]
-    for c in candidates:
+def resolve_dir(value, env, default):
+    """命令行 > 环境变量 > 默认值。"""
+    for c in (value, os.environ.get(env), default):
         if c:
             return pathlib.Path(c).expanduser()
     return None
 
 
-def find_edge(value, cfg):
-    for c in (value, cfg.get("edge"), os.environ.get("EDGE"), *EDGE_CANDIDATES):
+def find_edge(value):
+    for c in (value, os.environ.get("EDGE"), *EDGE_CANDIDATES):
         if c and pathlib.Path(c).exists():
             return str(c)
     sys.exit("找不到 Edge：用 --edge 指定 msedge.exe 的路径")
@@ -131,10 +122,9 @@ def is_chapter(text):
 
 
 def convert(md, base, cfg):
-    num_re, num_cont = NUM_STYLES[cfg["numbered"]]
+    num_re, num_cont = NUM_RE, NUM_CONT
     para_stop = re.compile(r"(#|\||- |> |---|<!|" + num_cont + r"|（\d+）|[①-⑳])")
     blank = cfg.get("blank", False)
-    quiz = cfg.get("quiz", "**练 ")
 
     out, lines, i = [], md.split("\n"), 0
     sub = 0
@@ -221,15 +211,6 @@ def convert(md, base, cfg):
         if l.strip() == "---":
             if inq:
                 closeq(); i += 1; continue
-            if qb:
-                closeq()
-                k = i + 1
-                while k < len(lines) and not lines[k].strip():
-                    k += 1
-                nxt = lines[k].strip() if k < len(lines) else ""
-                if jjs and not (quiz and nxt.startswith(quiz)) and nxt != "<!-- /讲解 -->":
-                    out.append("<div class='jj cont'>"); jjo = True
-                i += 1; continue
             out.append("<hr>"); i += 1; continue
         if l.strip().startswith("|"):
             rows = []
@@ -274,11 +255,6 @@ def convert(md, base, cfg):
                 buf.append(inline(lines[i][2:])); i += 1
             ensureq()
             out.append("<blockquote>" + "<br>".join(buf) + "</blockquote>"); continue
-        if quiz and l.startswith(quiz) and not inq:
-            closeq()
-            if jjo:
-                out.append("</div>"); jjo = False
-            out.append("<div class='q'>"); qb = True
         ensureq()
         style = f" style='margin-left:{sub}em'" if sub else ""
         buf = []
@@ -366,15 +342,14 @@ def main(argv=None):
     ap.add_argument("--quick", action="store_true", help="讲解块、练习块一起去掉")
     ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
     ap.add_argument("--edge", help="msedge.exe 路径")
-    ap.add_argument("--html", help="把中间 HTML 写到这个路径")
     a = ap.parse_args(argv)
 
     cfg = load_profile(a.profile)
-    katex_dir = resolve_dir(a.katex, cfg, "KATEX", HERE / "katex").resolve()
+    katex_dir = resolve_dir(a.katex, "KATEX", HERE / "katex").resolve()
     if not (katex_dir / "node_modules/katex").exists():
         sys.exit(f"KaTeX 没装：{katex_dir} 下没有 node_modules/katex。"
                  f"在该目录跑一次 npm i katex，或用 --katex 指向已装好的目录（见 setup.md）")
-    edge = find_edge(a.edge, cfg)
+    edge = find_edge(a.edge)
 
     src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
     base = src.resolve().parent
@@ -396,15 +371,10 @@ def main(argv=None):
         css = base_css.read_text(encoding="utf-8") + "\n" + css
     doc = build_html(body, katex_dir, css)
 
-    if a.html:
-        html_path = pathlib.Path(a.html)
-        html_path.parent.mkdir(parents=True, exist_ok=True)
-        html_path.write_text(doc, encoding="utf-8")
-    else:
-        html_path = pathlib.Path(tempfile.gettempdir()) / "pdfrender" / (
-            hashlib.md5(str(src.resolve()).encode()).hexdigest()[:12] + "-kit.html")
-        html_path.parent.mkdir(parents=True, exist_ok=True)
-        html_path.write_text(doc, encoding="utf-8")
+    html_path = pathlib.Path(tempfile.gettempdir()) / "pdfrender" / (
+        hashlib.md5(str(src.resolve()).encode()).hexdigest()[:12] + "-kit.html")
+    html_path.parent.mkdir(parents=True, exist_ok=True)
+    html_path.write_text(doc, encoding="utf-8")
 
     print_pdf(edge, html_path, dst)
     print(dst, dst.stat().st_size)

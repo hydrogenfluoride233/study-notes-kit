@@ -9,7 +9,7 @@ h2.chap { text-align: center; page-break-before: always; margin: 0 0 14px; paddi
 h3 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 13pt; margin: 14px 0 4px; break-after: avoid; page-break-after: avoid; }
 h4 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 12pt; margin: 8px 0 3px; color: #111; break-after: avoid; page-break-after: avoid; }
 p { margin: 4px 0; }
-b, strong { color: #1a4f9e; font-family: "Times New Roman", "SimHei", sans-serif; font-weight: normal; }
+b, strong { color: #111; font-family: "Times New Roman", "SimHei", sans-serif; font-weight: normal; }
 .jj .numitem { margin: 1px 0; }
 .mark { position: relative; padding-left: 11px; margin: 5px 0; }
 .mark::before { content: ""; position: absolute; left: 0; top: 0.28em; width: 3px; height: 1.15em; background: #b3261e; }
@@ -35,7 +35,8 @@ blockquote { border: none; background: none; padding: 0; margin: 5px 0 5px 2.2em
 hr { border: none; height: 10px; margin: 0; }
 .pg { color: #555; font-size: 11pt; }
 .katex { font-size: 1.05em; }
-.rr { color: #b3261e; font-family: "Times New Roman", "SimHei", sans-serif; }
+.rr, .bb { font-family: "Times New Roman", "SimHei", sans-serif; }
+.rr { color: #b3261e; }
 .bb { color: #1a4f9e; }
 .toc { background: #f7f7f7; border-left: 3px solid #3a3a3a; padding: 7px 15px 6px; margin: 10px 0 14px; font-size: 10.2pt; }
 .toch { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 10.2pt; color: #666; letter-spacing: 0.35em; margin-bottom: 3px; }

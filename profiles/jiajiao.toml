@@ -1,6 +1,4 @@
 name = "家教"
 css = "jiajiao.css"
-numbered = "dot"      # 源文件一律写 `1. `
 mhchem = true         # $\ce{…}$ 化学式，$\eq{…}$ 等号上写条件
 blank = true          # <!-- 空 1/2/3 --> 答题留白，加 end 去掉虚线
-quiz = "**练 "         # 块外以它开头的行单独成蓝框；想用 `**例 ` 就改这里

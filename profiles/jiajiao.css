@@ -20,4 +20,6 @@ blockquote { margin: 3px 0 8px; padding: 0; color: #555; font-size: 11pt; }
 .nobr { break-inside: avoid; page-break-inside: avoid; }
 hr { border: none; height: 6px; margin: 0; }
 .katex { font-size: 1.0em; }
+.rr, .bb { font-family: "Times New Roman", "SimHei", sans-serif; }
 .rr { color: #b3261e; }
+.bb { color: #1a4f9e; }

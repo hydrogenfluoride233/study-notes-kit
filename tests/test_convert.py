@@ -10,7 +10,7 @@ BASE = pathlib.Path(__file__).resolve().parent
 
 
 def conv(md, **cfg):
-    c = {"numbered": "dot", "blank": False}
+    c = {"blank": False}
     c.update(cfg)
     return md2pdf.convert(md, BASE, c)
 
@@ -25,13 +25,8 @@ class Numbering(unittest.TestCase):
         out = conv("1.5 倍")
         self.assertIn("<p>1.5 倍</p>", out)
 
-    def test_paren_item_renders_as_dot(self):
-        out = conv("1) 第一条", numbered="paren")
-        self.assertIn("<span class='n'>1.&nbsp;</span>", out)
-        self.assertIn("<span class='tx'>第一条</span>", out)
-
-    def test_paren_style_leaves_dot_line_alone(self):
-        out = conv("1. 不是条目", numbered="paren")
+    def test_old_paren_style_is_plain_text(self):
+        out = conv("1) 旧写法")
         self.assertNotIn("numitem", out)
 
     def test_sub_items(self):
@@ -63,33 +58,23 @@ class Blank(unittest.TestCase):
     MD = "1. 题面\n<!-- 空 2 -->"
 
     def test_blank_on(self):
-        out = conv(self.MD, numbered="paren", blank=True)
+        out = conv(self.MD, blank=True)
         self.assertIn("class='nobr'", out)
         self.assertIn("class='space2'", out)
 
     def test_blank_end_drops_rule(self):
-        out = conv("1. 题\n<!-- 空 3 end -->", numbered="paren", blank=True)
+        out = conv("1. 题\n<!-- 空 3 end -->", blank=True)
         self.assertIn("class='space3 end'", out)
 
     def test_blank_off_drops_marker(self):
-        out = conv(self.MD, numbered="paren", blank=False)
+        out = conv(self.MD, blank=False)
         self.assertNotIn("space", out)
         self.assertNotIn("空", out)
 
     def test_blank_before_any_element(self):
-        out = conv("<!-- 空 2 -->\n正文", numbered="paren", blank=True)
+        out = conv("<!-- 空 2 -->\n正文", blank=True)
         self.assertIn("class='space2'", out)
         self.assertIn("正文", out)
-
-
-class Quiz(unittest.TestCase):
-    def test_quiz_prefix_configurable(self):
-        out = conv("**例 1**\n题面", quiz="**例 ")
-        self.assertIn("<div class='q'>", out)
-
-    def test_quiz_prefix_empty_disables(self):
-        out = conv("**练 1**\n题面", quiz="")
-        self.assertNotIn("<div class='q'>", out)
 
 
 class Inline(unittest.TestCase):
@@ -103,8 +88,8 @@ class Inline(unittest.TestCase):
     def test_math_is_left_as_placeholder(self):
         md, items = md2pdf.pull_math("式 $a^2$ 与 $$b$$\n")
         self.assertEqual(len(items), 2)
-        self.assertTrue(items[0]["display"] is False)
-        self.assertTrue(items[1]["display"] is True)
+        self.assertFalse(items[0]["display"])
+        self.assertTrue(items[1]["display"])
         self.assertIn("@@M0@@", md)
 
 
