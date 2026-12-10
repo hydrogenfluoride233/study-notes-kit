@@ -135,4 +135,4 @@ python -m unittest discover tests
 
 ## 现状
 
-仪器分析、家教两处旧副本（各自的 `tools\md2pdf.py`）保留原样，资料照常出 PDF；等仪器分析考完再迁到这里的核心。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
+仪器分析的旧副本 `仪器分析\tools\md2pdf.py` 保留原样，等 12-16 考完再迁到这里的核心。家教从下一份材料起一律用仓库核心，源文件按 `1. ` 写；`家教\tools\md2pdf.py` 只留给 12-10 及以前存档的重新渲染，新文件不往那边放。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。

@@ -1,6 +1,6 @@
 name = "家教"
 css = "jiajiao.css"
-numbered = "paren"    # 一级条目认 `1)`，渲染成 `1.`；源文件改用 `1. ` 后换成 dot
+numbered = "dot"      # 源文件一律写 `1. `；12-10 及以前的 `1)` 存档不重出
 mhchem = true         # $\ce{…}$ 化学式，$\eq{…}$ 等号上写条件
 blank = true          # <!-- 空 1/2/3 --> 答题留白，加 end 去掉虚线
 
