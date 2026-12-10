@@ -1,0 +1,5 @@
+name = "仪器分析"
+css = "instr.css"
+numbered = "dot"      # 一级条目认 `1. `（点后有空格）
+mhchem = false
+blank = false

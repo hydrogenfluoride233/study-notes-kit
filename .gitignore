@@ -1,0 +1,7 @@
+# KaTeX 由 setup.md 里的 npm i katex 装进 katex/node_modules
+katex/node_modules/
+# 渲染中间物
+__pycache__/
+*.pyc
+_tmp/
+*.html

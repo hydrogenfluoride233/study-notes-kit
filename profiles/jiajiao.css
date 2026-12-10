@@ -1,0 +1,23 @@
+/* 家教：A4，字号略大、行距略松，无页脚页码；表格整宽、单元格左对齐；
+   答题留白 .space/.space2/.space3（2.2em / 4em / 6em）与去虚线的 .end。 */
+
+@page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+body { font-family: "Times New Roman", "SimSun", serif; font-size: 13pt; line-height: 1.6; color: #111; }
+h1 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 17pt; text-align: center; margin: 0 0 4px; }
+h2 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 14pt; margin: 16px 0 6px; border-bottom: 1.5px solid #333; padding-bottom: 2px; break-after: avoid; page-break-after: avoid; }
+h3 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 13pt; margin: 12px 0 4px; break-after: avoid; page-break-after: avoid; }
+p { margin: 5px 0; }
+b, strong { font-family: "Times New Roman", "SimHei", sans-serif; font-weight: normal; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 12pt; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; break-inside: avoid; page-break-inside: avoid; }
+th, td { border: none; border-bottom: 0.5pt solid #bbb; padding: 3px 6px; text-align: left; vertical-align: middle; }
+th { border-bottom: 0.75pt solid #000; font-family: "Times New Roman", "SimHei", sans-serif; font-weight: normal; }
+blockquote { margin: 3px 0 8px; padding: 0; color: #555; font-size: 11pt; }
+.q { margin: 6px 0; }
+.space { height: 2.2em; border-bottom: 1px dashed #bbb; margin-bottom: 6px; }
+.space2 { height: 4em; border-bottom: 1px dashed #bbb; margin-bottom: 6px; }
+.space3 { height: 6em; border-bottom: 1px dashed #bbb; margin-bottom: 6px; }
+.end { border-bottom: none !important; }
+.nobr { break-inside: avoid; page-break-inside: avoid; }
+hr { border: none; height: 6px; margin: 0; }
+.katex { font-size: 1.0em; }
+.rr { color: #b3261e; }

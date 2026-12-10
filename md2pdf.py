@@ -1,0 +1,420 @@
+"""study-notes-kit：Markdown 总结 → PDF 的公共核心。
+
+用法:
+    python md2pdf.py <in.md> <out.pdf> --profile instr [--quick]
+
+版式与开关在 profiles/<name>.toml 里，样式表是同目录的 css 文件：
+
+    name       显示名
+    css        相对 profiles/ 的样式表
+    numbered   一级条目写法：dot 认 `1. `（点后空格），paren 认 `1)`
+    mhchem     化学式 $\\ce{…}$ 与等号条件宏 \\eq{…}
+    blank      答题留白 <!-- 空 1/2/3 -->，加 end 去掉虚线
+    katex      可选，KaTeX 安装目录（含 node_modules/katex），默认仓库根 katex/
+    edge       可选，Edge 可执行文件路径
+
+开关:
+    --quick          讲解块、练习块一起去掉（速查版）
+    --formal         旧开关，只去讲解
+    --noquestions    旧开关，只去练习
+    --katex DIR      覆盖 KaTeX 目录
+    --edge EXE       覆盖 Edge 路径
+    --html PATH      把中间 HTML 留在这个路径（排查版式用）
+"""
+import argparse
+import hashlib
+import html
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+RENDER_JS = HERE / "katex" / "render.js"
+PROFILE_DIR = HERE / "profiles"
+
+EDGE_CANDIDATES = (
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+)
+
+# 一级条目：正则、正文行终止用的同一模式、显示时统一成 `1.`
+NUM_STYLES = {
+    "dot": (r"^(\d+)\.\s+(.*)$", r"\d+\.\s"),
+    "paren": (r"^(\d+)\)\s*(.*)$", r"\d+\)\s"),
+}
+
+
+def load_profile(name):
+    try:
+        import tomllib
+    except ImportError:
+        sys.exit("需要 Python 3.11+（tomllib）")
+    path = PROFILE_DIR / f"{name}.toml"
+    if not path.exists():
+        names = sorted(p.stem for p in PROFILE_DIR.glob("*.toml"))
+        sys.exit(f"没有版式 {name}，可选：{', '.join(names) or '（profiles/ 为空）'}")
+    cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+    style = cfg.get("css")
+    if not style:
+        sys.exit(f"{path.name} 缺少 css 字段")
+    css_path = PROFILE_DIR / style
+    if not css_path.exists():
+        sys.exit(f"版式样式表不存在：{css_path}")
+    cfg["_css_path"] = css_path
+    cfg["_dir"] = path.parent
+    cfg.setdefault("numbered", "dot")
+    if cfg["numbered"] not in NUM_STYLES:
+        sys.exit(f"{path.name}: numbered 只能是 {', '.join(NUM_STYLES)}")
+    return cfg
+
+
+def resolve_dir(value, cfg, env, default):
+    """命令行 > 版式 > 环境变量 > 默认值。"""
+    candidates = [value, cfg.get(env.lower()), os.environ.get(env), default]
+    for c in candidates:
+        if c:
+            return pathlib.Path(c).expanduser()
+    return None
+
+
+def find_edge(value, cfg):
+    for c in (value, cfg.get("edge"), os.environ.get("EDGE"), *EDGE_CANDIDATES):
+        if c and pathlib.Path(c).exists():
+            return str(c)
+    sys.exit("找不到 Edge：用 --edge 指定 msedge.exe 的路径")
+
+
+def inline(s):
+    s = html.escape(s)
+    s = s.replace("\\*", "*")
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"==(.+?)==", r'<span class="rr">\1</span>', s)
+    s = re.sub(r"\+\+(.+?)\+\+", r'<span class="bb">\1</span>', s)
+    s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+    s = re.sub(r"（(p\d+[–\-~、p\d]*)）", r'<span class="pg">（\1）</span>', s)
+    s = re.sub(r"p\d+(?:[–\-]\d+)?", lambda m: f"<span class='nowrap'>{m.group(0)}</span>", s)
+    return s
+
+
+def render_toc(rows):
+    body, grp = [], []
+    for r in rows:
+        if len(r) < 2:
+            continue
+        t, p = r[0], r[1]
+        if not t or t == "标题" or set(t) <= set("-: "):
+            continue
+        if "答题记录" in t:
+            continue
+        cls = "sub"
+        t = t.strip()
+        if t.startswith("**") and t.endswith("**"):
+            t = t[2:-2]
+            cls = "chap"
+        if cls == "chap":
+            if grp:
+                body.append("<div class='grp'>" + "".join(grp) + "</div>")
+            grp = []
+        grp.append(
+            f"<div class='row {cls}'><span class='t'>{inline(t)}</span>"
+            f"<span class='dots'></span><span class='pn'>{inline(p)}</span></div>")
+    if grp:
+        body.append("<div class='grp'>" + "".join(grp) + "</div>")
+    return "<div class='toc'><div class='toch'>目录</div>" + "".join(body) + "</div>"
+
+
+def is_chapter(text):
+    return bool(re.match(r"^第\s*\d+\s*章", text.strip()))
+
+
+def convert(md, base, cfg):
+    num_re, num_cont = NUM_STYLES[cfg["numbered"]]
+    para_stop = re.compile(r"(#|\||- |> |---|<!|" + num_cont + r"|（\d+）|[①-⑳])")
+    blank = cfg.get("blank", False)
+
+    out, lines, i = [], md.split("\n"), 0
+    pending = ""
+    sub = 0
+    inq = False
+    qb = False
+    jjs = False
+    jjo = False
+    last_text = ""
+
+    def ensureq():
+        nonlocal qb
+        if inq and not qb:
+            out.append("<div class='q'>"); qb = True
+
+    def closeq():
+        nonlocal qb
+        if qb:
+            out.append("</div>"); qb = False
+    while i < len(lines):
+        l = lines[i]
+        if not l.strip():
+            i += 1; continue
+        if l.strip() in ("<!-- cardA -->", "<!-- cardB -->"):
+            pending = "cardA" if "cardA" in l else "cardB"; i += 1; continue
+        m = re.match(r"<!-- include (.+?) -->", l.strip())
+        if m:
+            f = (base / m.group(1)).resolve()
+            if f.exists():
+                lines[i:i + 1] = f.read_text(encoding="utf-8").split("\n")
+                continue
+            i += 1; continue
+        if blank:
+            m = re.match(r"<!-- 空 ([123])( end)? -->", l.strip())
+            if m:
+                k = len(out) - 1
+                cls = "space" + ("" if m.group(1) == "1" else m.group(1)) + (" end" if m.group(2) else "")
+                out[k] = f"<div class='nobr'>{out[k]}<div class='{cls}'></div></div>"
+                i += 1; continue
+        if l.strip() == "<!-- break -->":
+            out.append("<div style='page-break-before:always'></div>"); i += 1; continue
+        if l.strip() == "<!-- TOC -->":
+            rows = []; i += 1
+            while i < len(lines) and lines[i].strip() != "<!-- /TOC -->":
+                if lines[i].startswith("|"):
+                    rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            i += 1
+            out.append(render_toc(rows)); continue
+        if l.strip() == "<!-- 讲解 -->":
+            closeq()
+            out.append("<div class='jj'>"); jjs = True; jjo = True; sub = 0; i += 1; continue
+        if l.strip() == "<!-- 练习 -->":
+            closeq(); inq = True; sub = 0; i += 1; continue
+        if l.strip() == "<!-- /练习 -->":
+            closeq(); inq = False; i += 1; continue
+        if l.strip() == "<!-- /讲解 -->":
+            closeq()
+            if jjo:
+                out.append("</div>"); jjo = False
+            jjs = False; i += 1; continue
+        if l.strip() == "<!-- aside -->":
+            out.append("<div class='aside'>"); i += 1; continue
+        if l.strip() == "<!-- /aside -->":
+            out.append("</div>"); i += 1; continue
+        if l.strip().startswith("<!--") and l.strip().endswith("-->"):
+            i += 1; continue
+        m = re.match(r"(#{1,4}) (.*)", l)
+        if m:
+            closeq()
+            sub = 0
+            n, txt = len(m.group(1)), m.group(2)
+            cls = " class='chap'" if n == 2 and is_chapter(txt) else ""
+            out.append(f"<h{n}{cls}>{inline(txt)}</h{n}>"); last_text = txt; i += 1; continue
+        m = re.match(r"!\[(.*?)\]\((.+?)\)(?:\{(\d+)%\})?\s*$", l.strip())
+        if m:
+            cap, path, w = m.group(1), m.group(2), m.group(3) or "60"
+            p = pathlib.Path(path)
+            if not p.is_absolute():
+                p = (base / p).resolve()
+            out.append(f"<figure style='margin:5px 0;text-align:center'><img src='{p.as_uri()}' style='max-width:{w}%;max-height:7.0cm;vertical-align:middle'>"
+                       + (f"<figcaption style='font-size:9.5pt;color:#555'>{inline(cap)}</figcaption>" if cap else "")
+                       + "</figure>")
+            i += 1; continue
+        if l.strip() == "---":
+            if inq:
+                closeq(); i += 1; continue
+            if qb:
+                closeq()
+                k = i + 1
+                while k < len(lines) and not lines[k].strip():
+                    k += 1
+                nxt = lines[k].strip() if k < len(lines) else ""
+                if jjs and not nxt.startswith("**练 ") and nxt != "<!-- /讲解 -->":
+                    out.append("<div class='jj cont'>"); jjo = True
+                i += 1; continue
+            out.append("<hr>"); i += 1; continue
+        if l.strip().startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
+            cls = pending or ("cardA" if "本章考点卡" in last_text else "")
+            h = f"<table{(' class=' + chr(39) + cls + chr(39)) if cls else ''}><tr>" + "".join(f"<th>{inline(c)}</th>" for c in rows[0]) + "</tr>"
+            for r in rows[2:]:
+                h += "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
+            ensureq()
+            style = f" style='margin-left:{sub}em;margin-right:auto'" if sub else ""
+            out.append(f"<div{style}>" + h + "</table></div>"); pending = ""; continue
+        if l.strip().startswith("- "):
+            items = []
+            while i < len(lines) and lines[i].strip().startswith("- "):
+                items.append(lines[i].strip()[2:]); i += 1
+            ensureq()
+            style = f" style='margin-left:{sub}em'" if sub else ""
+            if sub and items and all(x.startswith("**") for x in items):
+                for x in items:
+                    out.append(f"<div class='mark'{style}>{inline(x)}</div>")
+            else:
+                out.append(f"<ul{style}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ul>")
+            continue
+        m = re.match(num_re, l)
+        if m:
+            ensureq()
+            out.append(f"<div class='numitem' style='margin-left:1em'><span class='n'>{m.group(1)}.&nbsp;</span><span class='tx'>{inline(m.group(2))}</span></div>")
+            sub = 2; i += 1; continue
+        m = re.match(r"^(（\d+）)\s*(.*)$", l)
+        if m:
+            ensureq()
+            out.append(f"<div class='numitem' style='margin-left:2em'><span class='n'>{m.group(1)}&nbsp;</span><span class='tx'>{inline(m.group(2))}</span></div>")
+            sub = 5; i += 1; continue
+        m = re.match(r"^([①-⑳])\s*(.*)$", l)
+        if m:
+            ensureq()
+            out.append(f"<div class='numitem' style='margin-left:5em'><span class='n'>{m.group(1)}&nbsp;</span><span class='tx'>{inline(m.group(2))}</span></div>")
+            sub = 6; i += 1; continue
+        if l.startswith("> "):
+            buf = []
+            while i < len(lines) and lines[i].startswith("> "):
+                buf.append(inline(lines[i][2:])); i += 1
+            ensureq()
+            out.append("<blockquote>" + "<br>".join(buf) + "</blockquote>"); continue
+        if l.startswith("**练 ") and not inq:
+            closeq()
+            if jjo:
+                out.append("</div>"); jjo = False
+            out.append("<div class='q'>"); qb = True
+        ensureq()
+        style = f" style='margin-left:{sub}em'" if sub else ""
+        buf = []
+        while i < len(lines) and lines[i].strip() and not para_stop.match(lines[i].strip()):
+            buf.append(inline(lines[i].strip())); i += 1
+        out.append(f"<p{style}>" + "<br>".join(buf) + "</p>")
+        last_text = buf[-1] if buf else last_text
+    return "\n".join(out)
+
+
+MATH_RE = re.compile(r"\$\$(.+?)\$\$|\$(.+?)\$", re.S)
+
+
+def pull_math(md):
+    items = []
+
+    def rep(m):
+        disp = m.group(1) is not None
+        items.append({"tex": (m.group(1) if disp else m.group(2)).strip(), "display": disp})
+        return f"@@M{len(items)-1}@@"
+    return MATH_RE.sub(rep, md), items
+
+
+def render_math(items, katex_dir, mhchem):
+    if not items:
+        return []
+    cmd = ["node", str(RENDER_JS)] + (["--mhchem"] if mhchem else [])
+    r = subprocess.run(cmd, input=json.dumps(items), capture_output=True,
+                       text=True, encoding="utf-8", cwd=str(katex_dir), check=True)
+    return json.loads(r.stdout)
+
+
+def strip_blocks(md, formal, noquestions):
+    if formal:
+        md = re.sub(r"^<!-- 讲解 -->[ \t]*\n.*?^<!-- /讲解 -->[ \t]*\n?", "", md, flags=re.M | re.S)
+    if noquestions:
+        md = re.sub(r"^<!-- 练习 -->[ \t]*\n.*?^<!-- /练习 -->[ \t]*\n?", "", md, flags=re.M | re.S)
+    return md
+
+
+def expand_includes(md, base):
+    def _include(m):
+        for b in (base, base.parent, base.parent.parent):
+            f = (b / m.group(1)).resolve()
+            if f.exists():
+                return f.read_text(encoding="utf-8")
+        return ""
+    return re.sub(r"^<!-- include (.+?) -->\s*$", _include, md, flags=re.M)
+
+
+def build_html(body, katex_dir, css):
+    katex_css = katex_dir / "node_modules/katex/dist/katex.min.css"
+    return (f"<!doctype html><html><head><meta charset='utf-8'>"
+            f"<link rel='stylesheet' href='{katex_css.as_uri()}'><style>{css}</style></head>"
+            f"<body>{body}</body></html>")
+
+
+def print_pdf(edge, html_path, dst):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.unlink(missing_ok=True)
+    prof = pathlib.Path(tempfile.mkdtemp(prefix="edge-pdf-"))
+    # Edge headless 对含空格/中文的用户目录不写文件，静默返回 0；换短 ASCII 目录
+    prof_arg = f"{os.environ.get('SystemDrive', 'C:')}/edgeprof-{os.getpid()}"
+    try:
+        subprocess.run([edge, "--headless=old", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--user-data-dir={prof_arg}",
+                        f"--print-to-pdf={dst.as_posix()}", html_path.resolve().as_uri()], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+    finally:
+        shutil.rmtree(prof, ignore_errors=True)
+        shutil.rmtree(prof_arg, ignore_errors=True)
+    # Edge 先返回 0 再落盘
+    for _ in range(120):
+        if dst.exists() and dst.stat().st_size > 0:
+            break
+        time.sleep(0.5)
+    if not dst.exists():
+        sys.exit(f"Edge 没有写出 PDF：{dst}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Markdown 总结 → PDF")
+    ap.add_argument("src")
+    ap.add_argument("dst")
+    ap.add_argument("--profile", required=True, help="profiles/ 下的版式名")
+    ap.add_argument("--quick", action="store_true", help="讲解块、练习块一起去掉")
+    ap.add_argument("--formal", action="store_true", help="只去讲解（旧开关）")
+    ap.add_argument("--noquestions", action="store_true", help="只去练习（旧开关）")
+    ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
+    ap.add_argument("--edge", help="msedge.exe 路径")
+    ap.add_argument("--html", help="把中间 HTML 写到这个路径")
+    a = ap.parse_args(argv)
+
+    cfg = load_profile(a.profile)
+    katex_dir = resolve_dir(a.katex, cfg, "KATEX", HERE / "katex").resolve()
+    if not (katex_dir / "node_modules/katex").exists():
+        sys.exit(f"KaTeX 没装：{katex_dir} 下没有 node_modules/katex（见 setup.md）")
+    edge = find_edge(a.edge, cfg)
+
+    src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
+    base = src.resolve().parent
+    md = src.read_text(encoding="utf-8")
+    md = expand_includes(md, base)
+    md = strip_blocks(md, a.quick or a.formal, a.quick or a.noquestions)
+    md, items = pull_math(md)
+    rendered = render_math(items, katex_dir, cfg.get("mhchem", False))
+    body = convert(md, base, cfg)
+    body = re.sub(r"<p>@@M(\d+)@@</p>", lambda m: f"<div class='disp'>{rendered[int(m.group(1))]}</div>", body)
+    body = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], body)
+    for i, it in enumerate(items):
+        if "公式错误" in rendered[i]:
+            print("MATH ERROR:", it["tex"], file=sys.stderr)
+
+    css = cfg["_css_path"].read_text(encoding="utf-8")
+    base_css = HERE / "css" / "base.css"
+    if base_css.exists():
+        css = base_css.read_text(encoding="utf-8") + "\n" + css
+    doc = build_html(body, katex_dir, css)
+
+    if a.html:
+        html_path = pathlib.Path(a.html)
+        html_path.parent.mkdir(parents=True, exist_ok=True)
+        html_path.write_text(doc, encoding="utf-8")
+    else:
+        html_path = pathlib.Path(tempfile.gettempdir()) / "pdfrender" / (
+            hashlib.md5(str(src.resolve()).encode()).hexdigest()[:12] + "-kit.html")
+        html_path.parent.mkdir(parents=True, exist_ok=True)
+        html_path.write_text(doc, encoding="utf-8")
+
+    print_pdf(edge, html_path, dst)
+    print(dst, dst.stat().st_size)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,9 @@
+{
+  "name": "study-notes-kit-katex",
+  "private": true,
+  "description": "study-notes-kit 的公式渲染依赖",
+  "type": "commonjs",
+  "dependencies": {
+    "katex": "^0.19.1"
+  }
+}

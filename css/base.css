@@ -1,0 +1,16 @@
+/* 共用骨架：两套版式都用的排版基元。
+   字体、字号、间距、表格、色块在 profiles/*.css 里各自定，这里只放两边一致的规则。 */
+
+ul { margin: 4px 0; padding-left: 26px; }
+li { margin: 3px 0; }
+
+/* 编号条目：编号与正文分列，正文折行后与文字对齐 */
+.numitem { display: flex; margin: 3px 0; }
+.numitem > .n { flex: 0 0 auto; min-width: 1em; }
+.numitem > .tx { flex: 1 1 auto; }
+
+/* 独立公式 */
+.disp { margin: 6px 0; text-align: center; }
+
+/* 不折行的短串（课件页码等） */
+.nowrap { white-space: nowrap; }
