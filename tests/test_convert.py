@@ -52,13 +52,11 @@ class Blocks(unittest.TestCase):
 
     def test_strip_quick(self):
         md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->\n<!-- 练习 -->\n题\n<!-- /练习 -->\n尾"
-        self.assertEqual(md2pdf.strip_blocks(md, True, True).strip(), "正文\n尾")
+        self.assertEqual(md2pdf.strip_blocks(md, True).strip(), "正文\n尾")
 
-    def test_strip_only_quiz(self):
-        md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->\n<!-- 练习 -->\n题\n<!-- /练习 -->"
-        out = md2pdf.strip_blocks(md, False, True)
-        self.assertIn("讲解", out)
-        self.assertNotIn("题", out)
+    def test_no_quick_keeps_blocks(self):
+        md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->"
+        self.assertIn("讲解", md2pdf.strip_blocks(md, False))
 
 
 class Blank(unittest.TestCase):
@@ -84,26 +82,14 @@ class Blank(unittest.TestCase):
         self.assertIn("正文", out)
 
 
-class Marks(unittest.TestCase):
+class Quiz(unittest.TestCase):
     def test_quiz_prefix_configurable(self):
-        out = conv("**例 1**\n题面", marks={"quiz": "**例 "})
+        out = conv("**例 1**\n题面", quiz="**例 ")
         self.assertIn("<div class='q'>", out)
 
     def test_quiz_prefix_empty_disables(self):
-        out = conv("**练 1**\n题面", marks={"quiz": ""})
+        out = conv("**练 1**\n题面", quiz="")
         self.assertNotIn("<div class='q'>", out)
-
-    def test_card_trigger_configurable(self):
-        out = conv("### 考点\n\n| a | b |\n|---|---|\n| 1 | 2 |", marks={"card": "考点"})
-        self.assertIn("class='cardA'", out)
-
-    def test_card_trigger_empty_disables(self):
-        out = conv("### 本章考点卡\n\n| a | b |\n|---|---|\n| 1 | 2 |", marks={"card": ""})
-        self.assertNotIn("cardA", out)
-
-    def test_chapter_pattern_can_be_emptied(self):
-        out = conv("## 第 1 章 甲", marks={"chapter": ""})
-        self.assertNotIn("class='chap'", out)
 
 
 class Inline(unittest.TestCase):

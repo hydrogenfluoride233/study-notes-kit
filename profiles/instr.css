@@ -45,12 +45,3 @@ hr { border: none; height: 10px; margin: 0; }
 .toc .dots { flex: 1 1 auto; border-bottom: 1px dotted #9a9a9a; margin: 0 6px 4px; min-width: 16px; }
 .toc .pn { font-variant-numeric: tabular-nums; }
 .toc .grp { break-inside: avoid; }
-table.cardA { border: none; background: #faf9f6; border-left: 3px solid #3a3a3a; border-top: 1px solid #3a3a3a; margin: 5px 0 14px; font-size: 10.8pt; width: 100%; }
-table.cardA th { display: none; }
-table.cardA td { text-align: left; vertical-align: top; padding: 3px 10px; }
-table.cardA td:first-child { font-family: "Times New Roman", "SimHei", sans-serif; white-space: nowrap; }
-table.cardB { border: none; margin: 5px 0 14px; font-size: 10.8pt; width: 100%; }
-table.cardB th { display: none; }
-table.cardB td { text-align: left; vertical-align: top; padding: 4px 9px; }
-table.cardB tr:nth-child(odd) { background: #f2f2f2; }
-table.cardB td:first-child { font-family: "Times New Roman", "SimHei", sans-serif; white-space: nowrap; }

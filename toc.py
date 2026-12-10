@@ -59,12 +59,10 @@ def main(argv=None):
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True)
     ap.add_argument("--quick", action="store_true", help="讲解块、练习块一起去掉")
-    ap.add_argument("--formal", action="store_true", help="只去讲解（旧开关）")
-    ap.add_argument("--noquestions", action="store_true", help="只去练习（旧开关）")
     ap.add_argument("--katex", help="KaTeX 目录")
     ap.add_argument("--edge", help="msedge.exe 路径")
     a = ap.parse_args(argv)
-    flags = [f for f in ("--quick", "--formal", "--noquestions") if getattr(a, f[2:])]
+    flags = ["--quick"] if a.quick else []
 
     md = pathlib.Path(a.src).resolve()
     pdf = pathlib.Path(a.dst)

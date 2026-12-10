@@ -10,13 +10,12 @@
     numbered   一级条目写法：dot 认 `1. `（点后空格），paren 认 `1)`
     mhchem     化学式 $\\ce{…}$ 与等号条件宏 \\eq{…}
     blank      答题留白 <!-- 空 1/2/3 -->，加 end 去掉虚线
+    quiz       块外题头前缀（默认 `**练 `），单独成蓝框
     katex      可选，KaTeX 安装目录（含 node_modules/katex），默认仓库根 katex/
     edge       可选，Edge 可执行文件路径
 
 开关:
     --quick          讲解块、练习块一起去掉（速查版）
-    --formal         旧开关，只去讲解
-    --noquestions    旧开关，只去练习
     --katex DIR      覆盖 KaTeX 目录
     --edge EXE       覆盖 Edge 路径
     --html PATH      把中间 HTML 留在这个路径（排查版式用）
@@ -90,45 +89,25 @@ def find_edge(value, cfg):
     sys.exit("找不到 Edge：用 --edge 指定 msedge.exe 的路径")
 
 
-# 各科特有的记号：可在 profile 的 [marks] 里覆盖
-DEFAULT_MARKS = {
-    "quiz": "**练 ",              # 块外以它开头的行单独成蓝框
-    "card": "本章考点卡",          # 上一行标题含它时，下一张表按考点卡排
-    "toc_skip": "答题记录",        # 目录里含它的行略过
-    "page_refs": True,            # p12、（p12）包成不折行
-    "chapter": r"^第\s*\d+\s*章",  # h2 以它开头时另起页、居中
-}
+def inline(s):
+    s = html.escape(s)
+    s = s.replace("\\*", "*")
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"==(.+?)==", r'<span class="rr">\1</span>', s)
+    s = re.sub(r"\+\+(.+?)\+\+", r'<span class="bb">\1</span>', s)
+    s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+    s = re.sub(r"（(p\d+[–\-~、p\d]*)）", r'<span class="pg">（\1）</span>', s)
+    s = re.sub(r"p\d+(?:[–\-]\d+)?", lambda m: f"<span class='nowrap'>{m.group(0)}</span>", s)
+    return s
 
 
-def make_inline(marks):
-    def inline(s):
-        s = html.escape(s)
-        s = s.replace("\\*", "*")
-        s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
-        s = re.sub(r"==(.+?)==", r'<span class="rr">\1</span>', s)
-        s = re.sub(r"\+\+(.+?)\+\+", r'<span class="bb">\1</span>', s)
-        s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
-        if marks.get("page_refs", True):
-            s = re.sub(r"（(p\d+[–\-~、p\d]*)）", r'<span class="pg">（\1）</span>', s)
-            s = re.sub(r"p\d+(?:[–\-]\d+)?", lambda m: f"<span class='nowrap'>{m.group(0)}</span>", s)
-        return s
-    return inline
-
-
-inline = make_inline(DEFAULT_MARKS)
-
-
-def render_toc(rows, marks=None):
-    marks = marks or DEFAULT_MARKS
-    skip = marks.get("toc_skip", "")
+def render_toc(rows):
     body, grp = [], []
     for r in rows:
         if len(r) < 2:
             continue
         t, p = r[0], r[1]
         if not t or t == "标题" or set(t) <= set("-: "):
-            continue
-        if skip and skip in t:
             continue
         cls = "sub"
         t = t.strip()
@@ -147,21 +126,17 @@ def render_toc(rows, marks=None):
     return "<div class='toc'><div class='toch'>目录</div>" + "".join(body) + "</div>"
 
 
-def is_chapter(text, pattern):
-    return bool(pattern and re.match(pattern, text.strip()))
+def is_chapter(text):
+    return bool(re.match(r"^第\s*\d+\s*章", text.strip()))
 
 
 def convert(md, base, cfg):
     num_re, num_cont = NUM_STYLES[cfg["numbered"]]
     para_stop = re.compile(r"(#|\||- |> |---|<!|" + num_cont + r"|（\d+）|[①-⑳])")
     blank = cfg.get("blank", False)
-    marks = dict(DEFAULT_MARKS)
-    marks.update(cfg.get("marks") or {})
-    quiz, card, chapter_re = marks["quiz"], marks["card"], marks["chapter"]
-    inline = make_inline(marks)
+    quiz = cfg.get("quiz", "**练 ")
 
     out, lines, i = [], md.split("\n"), 0
-    pending = ""
     sub = 0
     inq = False
     qb = False
@@ -182,8 +157,6 @@ def convert(md, base, cfg):
         l = lines[i]
         if not l.strip():
             i += 1; continue
-        if l.strip() in ("<!-- cardA -->", "<!-- cardB -->"):
-            pending = "cardA" if "cardA" in l else "cardB"; i += 1; continue
         m = re.match(r"<!-- include (.+?) -->", l.strip())
         if m:
             f = (base / m.group(1)).resolve()
@@ -209,7 +182,7 @@ def convert(md, base, cfg):
                     rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
             i += 1
-            out.append(render_toc(rows, marks)); continue
+            out.append(render_toc(rows)); continue
         if l.strip() == "<!-- 讲解 -->":
             closeq()
             out.append("<div class='jj'>"); jjs = True; jjo = True; sub = 0; i += 1; continue
@@ -233,7 +206,7 @@ def convert(md, base, cfg):
             closeq()
             sub = 0
             n, txt = len(m.group(1)), m.group(2)
-            cls = " class='chap'" if n == 2 and is_chapter(txt, chapter_re) else ""
+            cls = " class='chap'" if n == 2 and is_chapter(txt) else ""
             out.append(f"<h{n}{cls}>{inline(txt)}</h{n}>"); last_text = txt; i += 1; continue
         m = re.match(r"!\[(.*?)\]\((.+?)\)(?:\{(\d+)%\})?\s*$", l.strip())
         if m:
@@ -262,13 +235,12 @@ def convert(md, base, cfg):
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
-            cls = pending or ("cardA" if card and card in last_text else "")
-            h = f"<table{(' class=' + chr(39) + cls + chr(39)) if cls else ''}><tr>" + "".join(f"<th>{inline(c)}</th>" for c in rows[0]) + "</tr>"
+            h = "<table><tr>" + "".join(f"<th>{inline(c)}</th>" for c in rows[0]) + "</tr>"
             for r in rows[2:]:
                 h += "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
             ensureq()
             style = f" style='margin-left:{sub}em;margin-right:auto'" if sub else ""
-            out.append(f"<div{style}>" + h + "</table></div>"); pending = ""; continue
+            out.append(f"<div{style}>" + h + "</table></div>"); continue
         if l.strip().startswith("- "):
             items = []
             while i < len(lines) and lines[i].strip().startswith("- "):
@@ -339,10 +311,9 @@ def render_math(items, katex_dir, mhchem):
     return json.loads(r.stdout)
 
 
-def strip_blocks(md, formal, noquestions):
-    if formal:
+def strip_blocks(md, quick):
+    if quick:
         md = re.sub(r"^<!-- 讲解 -->[ \t]*\n.*?^<!-- /讲解 -->[ \t]*\n?", "", md, flags=re.M | re.S)
-    if noquestions:
         md = re.sub(r"^<!-- 练习 -->[ \t]*\n.*?^<!-- /练习 -->[ \t]*\n?", "", md, flags=re.M | re.S)
     return md
 
@@ -393,8 +364,6 @@ def main(argv=None):
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True, help="profiles/ 下的版式名")
     ap.add_argument("--quick", action="store_true", help="讲解块、练习块一起去掉")
-    ap.add_argument("--formal", action="store_true", help="只去讲解（旧开关）")
-    ap.add_argument("--noquestions", action="store_true", help="只去练习（旧开关）")
     ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
     ap.add_argument("--edge", help="msedge.exe 路径")
     ap.add_argument("--html", help="把中间 HTML 写到这个路径")
@@ -411,7 +380,7 @@ def main(argv=None):
     base = src.resolve().parent
     md = src.read_text(encoding="utf-8")
     md = expand_includes(md, base)
-    md = strip_blocks(md, a.quick or a.formal, a.quick or a.noquestions)
+    md = strip_blocks(md, a.quick)
     md, items = pull_math(md)
     rendered = render_math(items, katex_dir, cfg.get("mhchem", False))
     body = convert(md, base, cfg)

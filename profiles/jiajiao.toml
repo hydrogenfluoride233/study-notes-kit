@@ -3,10 +3,4 @@ css = "jiajiao.css"
 numbered = "dot"      # 源文件一律写 `1. `
 mhchem = true         # $\ce{…}$ 化学式，$\eq{…}$ 等号上写条件
 blank = true          # <!-- 空 1/2/3 --> 答题留白，加 end 去掉虚线
-
-[marks]
-quiz = "**练 "                 # 块外以它开头的行单独成蓝框；想用 `**例 ` 就改这里
-card = ""                      # 家教卷不用考点卡，置空即不触发
-toc_skip = ""                  # 目录不跳过任何行
-page_refs = true               # 课件页码不折行
-chapter = '^第\s*\d+\s*章'      # h2 以它开头时另起页、居中
+quiz = "**练 "         # 块外以它开头的行单独成蓝框；想用 `**例 ` 就改这里
