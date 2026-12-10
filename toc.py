@@ -69,7 +69,12 @@ def main(argv=None):
     md = pathlib.Path(a.src).resolve()
     pdf = pathlib.Path(a.dst)
     src = md.read_text(encoding="utf-8")
-    i, j = src.index(START), src.index(END)
+    try:
+        i = src.index(START)
+        j = src.index(END)
+    except ValueError:
+        sys.exit(f"{md} 里没有完整的目录标记：要同时有 {START} 和 {END}；"
+                 f"不想要目录的 md 直接走 md2pdf.py，不用 toc.py")
     outside = src[:i] + src[j:]
     heads = [(m.group(1), m.group(2).strip())
              for m in re.finditer(r"^(##|###) (.+)$", outside, re.M)]

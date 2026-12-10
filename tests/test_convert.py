@@ -78,6 +78,33 @@ class Blank(unittest.TestCase):
         self.assertNotIn("space", out)
         self.assertNotIn("空", out)
 
+    def test_blank_before_any_element(self):
+        out = conv("<!-- 空 2 -->\n正文", numbered="paren", blank=True)
+        self.assertIn("class='space2'", out)
+        self.assertIn("正文", out)
+
+
+class Marks(unittest.TestCase):
+    def test_quiz_prefix_configurable(self):
+        out = conv("**例 1**\n题面", marks={"quiz": "**例 "})
+        self.assertIn("<div class='q'>", out)
+
+    def test_quiz_prefix_empty_disables(self):
+        out = conv("**练 1**\n题面", marks={"quiz": ""})
+        self.assertNotIn("<div class='q'>", out)
+
+    def test_card_trigger_configurable(self):
+        out = conv("### 考点\n\n| a | b |\n|---|---|\n| 1 | 2 |", marks={"card": "考点"})
+        self.assertIn("class='cardA'", out)
+
+    def test_card_trigger_empty_disables(self):
+        out = conv("### 本章考点卡\n\n| a | b |\n|---|---|\n| 1 | 2 |", marks={"card": ""})
+        self.assertNotIn("cardA", out)
+
+    def test_chapter_pattern_can_be_emptied(self):
+        out = conv("## 第 1 章 甲", marks={"chapter": ""})
+        self.assertNotIn("class='chap'", out)
+
 
 class Inline(unittest.TestCase):
     def test_bold_and_marks(self):

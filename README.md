@@ -12,10 +12,12 @@
 
 ## 安装
 
-见 [setup.md](setup.md)。最短路径：
+见 [setup.md](setup.md)。最短路径（不装 KaTeX 第一次运行会报「KaTeX 没装」）：
 
 ```powershell
-cd katex; npm i katex; cd ..
+cd katex
+npm i katex
+cd ..
 ```
 
 还需要 Python 3.11+、Node、Edge。
@@ -61,11 +63,21 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `katex` | 路径 | 可选，KaTeX 安装目录 |
 | `edge` | 路径 | 可选，msedge.exe |
 
+各科特有的记号放 `[marks]`，核心不再写死哪一科的词：
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `quiz` | `**练 ` | 块外以它开头的行单独成蓝框；想用 `**例 ` 就改这里 |
+| `card` | `本章考点卡` | 上一行标题含它时，下一张表按考点卡排；置空不触发 |
+| `toc_skip` | `答题记录` | 目录里含它的行略过；置空不跳过 |
+| `page_refs` | `true` | `p12`、`（p12）` 包成不折行 |
+| `chapter` | `^第\s*\d+\s*章` | `## ` 标题以它开头时另起页、居中；置空不另起页 |
+
 ## 加一门新科目
 
 1. 抄一份最接近的版式：`profiles/instr.toml` 与 `profiles/instr.css` 改成 `<科目>.toml`、`<科目>.css`。
 2. 只改版式要变的部分：字号、行距、页边距、标题与表格样式；条目、色块、目录的结构别动，那些在核心和 `css/base.css` 里。
-3. TOML 里 `css` 指向新样式表，`numbered`、`mhchem`、`blank` 按这份资料的实际写法定。
+3. TOML 里 `css` 指向新样式表，`numbered`、`mhchem`、`blank` 按这份资料的实际写法定，`[marks]` 改掉仪器分析留下的词（考点卡、练、答题记录）。
 4. 核心不动。要加新的 Markdown 记号，改 `md2pdf.py`，两套版式一起受益。
 
 ## 支持的写法

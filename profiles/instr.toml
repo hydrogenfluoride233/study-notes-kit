@@ -3,3 +3,10 @@ css = "instr.css"
 numbered = "dot"      # 一级条目认 `1. `（点后有空格）
 mhchem = false
 blank = false
+
+[marks]
+quiz = "**练 "                 # 块外以它开头的行单独成蓝框
+card = "本章考点卡"              # 上一行标题含它时，下一张表按考点卡排
+toc_skip = "答题记录"            # 目录里含它的行略过
+page_refs = true               # p12、（p12）包成不折行
+chapter = '^第\s*\d+\s*章'      # h2 以它开头时另起页、居中

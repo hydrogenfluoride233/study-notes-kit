@@ -90,19 +90,37 @@ def find_edge(value, cfg):
     sys.exit("找不到 Edge：用 --edge 指定 msedge.exe 的路径")
 
 
-def inline(s):
-    s = html.escape(s)
-    s = s.replace("\\*", "*")
-    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
-    s = re.sub(r"==(.+?)==", r'<span class="rr">\1</span>', s)
-    s = re.sub(r"\+\+(.+?)\+\+", r'<span class="bb">\1</span>', s)
-    s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
-    s = re.sub(r"（(p\d+[–\-~、p\d]*)）", r'<span class="pg">（\1）</span>', s)
-    s = re.sub(r"p\d+(?:[–\-]\d+)?", lambda m: f"<span class='nowrap'>{m.group(0)}</span>", s)
-    return s
+# 各科特有的记号：可在 profile 的 [marks] 里覆盖
+DEFAULT_MARKS = {
+    "quiz": "**练 ",              # 块外以它开头的行单独成蓝框
+    "card": "本章考点卡",          # 上一行标题含它时，下一张表按考点卡排
+    "toc_skip": "答题记录",        # 目录里含它的行略过
+    "page_refs": True,            # p12、（p12）包成不折行
+    "chapter": r"^第\s*\d+\s*章",  # h2 以它开头时另起页、居中
+}
 
 
-def render_toc(rows):
+def make_inline(marks):
+    def inline(s):
+        s = html.escape(s)
+        s = s.replace("\\*", "*")
+        s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+        s = re.sub(r"==(.+?)==", r'<span class="rr">\1</span>', s)
+        s = re.sub(r"\+\+(.+?)\+\+", r'<span class="bb">\1</span>', s)
+        s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+        if marks.get("page_refs", True):
+            s = re.sub(r"（(p\d+[–\-~、p\d]*)）", r'<span class="pg">（\1）</span>', s)
+            s = re.sub(r"p\d+(?:[–\-]\d+)?", lambda m: f"<span class='nowrap'>{m.group(0)}</span>", s)
+        return s
+    return inline
+
+
+inline = make_inline(DEFAULT_MARKS)
+
+
+def render_toc(rows, marks=None):
+    marks = marks or DEFAULT_MARKS
+    skip = marks.get("toc_skip", "")
     body, grp = [], []
     for r in rows:
         if len(r) < 2:
@@ -110,7 +128,7 @@ def render_toc(rows):
         t, p = r[0], r[1]
         if not t or t == "标题" or set(t) <= set("-: "):
             continue
-        if "答题记录" in t:
+        if skip and skip in t:
             continue
         cls = "sub"
         t = t.strip()
@@ -129,14 +147,18 @@ def render_toc(rows):
     return "<div class='toc'><div class='toch'>目录</div>" + "".join(body) + "</div>"
 
 
-def is_chapter(text):
-    return bool(re.match(r"^第\s*\d+\s*章", text.strip()))
+def is_chapter(text, pattern):
+    return bool(pattern and re.match(pattern, text.strip()))
 
 
 def convert(md, base, cfg):
     num_re, num_cont = NUM_STYLES[cfg["numbered"]]
     para_stop = re.compile(r"(#|\||- |> |---|<!|" + num_cont + r"|（\d+）|[①-⑳])")
     blank = cfg.get("blank", False)
+    marks = dict(DEFAULT_MARKS)
+    marks.update(cfg.get("marks") or {})
+    quiz, card, chapter_re = marks["quiz"], marks["card"], marks["chapter"]
+    inline = make_inline(marks)
 
     out, lines, i = [], md.split("\n"), 0
     pending = ""
@@ -172,9 +194,11 @@ def convert(md, base, cfg):
         if blank:
             m = re.match(r"<!-- 空 ([123])( end)? -->", l.strip())
             if m:
-                k = len(out) - 1
                 cls = "space" + ("" if m.group(1) == "1" else m.group(1)) + (" end" if m.group(2) else "")
-                out[k] = f"<div class='nobr'>{out[k]}<div class='{cls}'></div></div>"
+                if out:
+                    out[-1] = f"<div class='nobr'>{out[-1]}<div class='{cls}'></div></div>"
+                else:
+                    out.append(f"<div class='{cls}'></div>")
                 i += 1; continue
         if l.strip() == "<!-- break -->":
             out.append("<div style='page-break-before:always'></div>"); i += 1; continue
@@ -185,7 +209,7 @@ def convert(md, base, cfg):
                     rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
             i += 1
-            out.append(render_toc(rows)); continue
+            out.append(render_toc(rows, marks)); continue
         if l.strip() == "<!-- 讲解 -->":
             closeq()
             out.append("<div class='jj'>"); jjs = True; jjo = True; sub = 0; i += 1; continue
@@ -209,7 +233,7 @@ def convert(md, base, cfg):
             closeq()
             sub = 0
             n, txt = len(m.group(1)), m.group(2)
-            cls = " class='chap'" if n == 2 and is_chapter(txt) else ""
+            cls = " class='chap'" if n == 2 and is_chapter(txt, chapter_re) else ""
             out.append(f"<h{n}{cls}>{inline(txt)}</h{n}>"); last_text = txt; i += 1; continue
         m = re.match(r"!\[(.*?)\]\((.+?)\)(?:\{(\d+)%\})?\s*$", l.strip())
         if m:
@@ -230,7 +254,7 @@ def convert(md, base, cfg):
                 while k < len(lines) and not lines[k].strip():
                     k += 1
                 nxt = lines[k].strip() if k < len(lines) else ""
-                if jjs and not nxt.startswith("**练 ") and nxt != "<!-- /讲解 -->":
+                if jjs and not (quiz and nxt.startswith(quiz)) and nxt != "<!-- /讲解 -->":
                     out.append("<div class='jj cont'>"); jjo = True
                 i += 1; continue
             out.append("<hr>"); i += 1; continue
@@ -238,7 +262,7 @@ def convert(md, base, cfg):
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
-            cls = pending or ("cardA" if "本章考点卡" in last_text else "")
+            cls = pending or ("cardA" if card and card in last_text else "")
             h = f"<table{(' class=' + chr(39) + cls + chr(39)) if cls else ''}><tr>" + "".join(f"<th>{inline(c)}</th>" for c in rows[0]) + "</tr>"
             for r in rows[2:]:
                 h += "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
@@ -278,7 +302,7 @@ def convert(md, base, cfg):
                 buf.append(inline(lines[i][2:])); i += 1
             ensureq()
             out.append("<blockquote>" + "<br>".join(buf) + "</blockquote>"); continue
-        if l.startswith("**练 ") and not inq:
+        if quiz and l.startswith(quiz) and not inq:
             closeq()
             if jjo:
                 out.append("</div>"); jjo = False
@@ -379,7 +403,8 @@ def main(argv=None):
     cfg = load_profile(a.profile)
     katex_dir = resolve_dir(a.katex, cfg, "KATEX", HERE / "katex").resolve()
     if not (katex_dir / "node_modules/katex").exists():
-        sys.exit(f"KaTeX 没装：{katex_dir} 下没有 node_modules/katex（见 setup.md）")
+        sys.exit(f"KaTeX 没装：{katex_dir} 下没有 node_modules/katex。"
+                 f"在该目录跑一次 npm i katex，或用 --katex 指向已装好的目录（见 setup.md）")
     edge = find_edge(a.edge, cfg)
 
     src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
