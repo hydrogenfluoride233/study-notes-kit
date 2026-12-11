@@ -1,5 +1,7 @@
 # study-notes-kit
 
+[![许可](https://img.shields.io/badge/许可-CC_BY--NC--SA_4.0-lightgrey.svg)](LICENSE)
+
 把 Markdown 总结排成 PDF 的一套工具：一份公共核心，每门课一套版式。
 
 | 层 | 管什么 | 在哪 |
@@ -133,11 +135,12 @@ python -m unittest discover tests
 
 仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile jiajiao`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
 
-## 使用许可
+## 授权｜License
 
-| 内容 | 许可 |
+| 范围 | 许可 |
 |---|---|
-| 代码：`md2pdf.py`、`toc.py`、`figures/`、`katex/render.js`、`css/`、`profiles/`、`tests/` | MIT，见 [LICENSE](LICENSE) |
-| 文档：`笔记规范.md`、`样例-色谱第14章.md`、`README.md`、`setup.md` | CC BY-NC-SA 4.0，见 [LICENSE-docs](LICENSE-docs) |
+| 代码：`md2pdf.py`、`toc.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
+| 文档与样例：`README.md`、`setup.md`、`笔记规范.md`、`样例-色谱第14章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
+| 第三方内容：KaTeX、样例里引用的课件插图 | 各自原始许可，见 [THIRD-PARTY.md](THIRD-PARTY.md) |
 
-KaTeX 不入库，由 `npm` 安装，按它自己的 MIT 许可使用。
+复制或改编本仓库的文档时，按 CC BY-NC-SA 4.0 要署名、附协议链接、标明是否修改，并以相同协议发布改编版。
