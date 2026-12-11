@@ -2,7 +2,9 @@
 
 [![许可](https://img.shields.io/badge/许可-CC_BY--NC--SA_4.0-lightgrey.svg)](LICENSE)
 
-把 Markdown 总结排成 PDF 的一套工具：一份公共核心，每门课一套版式。
+学习笔记工具包，核心是把 Markdown 总结排成 PDF：一份公共核心，每门课一套版式。
+
+课件插图与文字的抽取工具也在仓库里，见「读课件」与「课件插图」两节。
 
 | 层 | 管什么 | 在哪 |
 |---|---|---|
