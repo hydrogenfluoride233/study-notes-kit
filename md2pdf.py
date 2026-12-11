@@ -276,6 +276,9 @@ def convert(md, base, cfg):
         buf = []
         while i < len(lines) and lines[i].strip() and not para_stop.match(lines[i].strip()):
             buf.append(inline(lines[i].strip())); i += 1
+        if not buf:
+            # 行本身被 para_stop 拦住（如注释与正文粘在同一行）时按普通段落吃掉，避免 i 不前进
+            buf.append(inline(l.strip())); i += 1
         out.append(f"<p{style}>" + "<br>".join(buf) + "</p>")
         last_text = buf[-1] if buf else last_text
     return "\n".join(out)
