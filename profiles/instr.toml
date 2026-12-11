@@ -2,4 +2,4 @@ name = "仪器分析"
 css = "instr.css"
 mhchem = false
 blank = false
-fit_tables = false     # 表格列宽按内容收窄：试验中，与 Edge 打印的整页缩放相互影响，未定稿前不开
+fit_tables = true      # 表格列宽按内容收窄，像 Word 的「根据内容调整表格」
