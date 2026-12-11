@@ -102,6 +102,8 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 ```
 md2pdf.py            核心
 toc.py               目录页码
+pdftext.py           抽 PDF 正文
+pdfheads.py          逐页首行（看课件节标题）
 css/base.css         共用骨架
 profiles/            版式：instr、jiajiao 各一套 toml + css
 katex/render.js      公式渲染（node，按需载入 mhchem）
@@ -112,6 +114,15 @@ tests/               核心解析的单元测试
 笔记规范.md           总结的写法与结构
 样例-色谱第14章.md    写法样例
 ```
+
+## 读课件
+
+| 步骤 | 命令 |
+|---|---|
+| 抽正文 | `python pdftext.py <pdf> <起页> <止页> [每页字数]` |
+| 逐页首行 | `python pdfheads.py <pdf>` |
+
+依赖 `pymupdf`（`pip install pymupdf`）。课件里的公式多是图片，抽出来只剩零散符号，公式部分仍要看图。
 
 ## 课件插图
 
@@ -139,7 +150,7 @@ python -m unittest discover tests
 
 | 范围 | 许可 |
 |---|---|
-| 代码：`md2pdf.py`、`toc.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
+| 代码：`md2pdf.py`、`toc.py`、`pdftext.py`、`pdfheads.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
 | 文档与样例：`README.md`、`setup.md`、`笔记规范.md`、`样例-色谱第14章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
 | 第三方内容：KaTeX、样例里引用的课件插图 | 各自原始许可，见 [THIRD-PARTY.md](THIRD-PARTY.md) |
 

@@ -19,5 +19,6 @@ python md2pdf.py in.md out.pdf --profile instr --katex "D:\path\to\katex"
 
 | 项 | 用途 |
 |---|---|
+| `pymupdf` | `pdftext.py`、`pdfheads.py` 抽 PDF 文字层（`pip install pymupdf`） |
 | `pdftotext` | `toc.py` 读回标题落在第几页；Git for Windows 自带，或装 poppler |
 | 中文字体 | 宋体、黑体；没有时浏览器回退，版式会变 |
