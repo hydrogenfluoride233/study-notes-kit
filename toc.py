@@ -23,9 +23,9 @@ START, END = "<!-- TOC -->", "<!-- /TOC -->"
 
 
 def pdf_pages(pdf):
-    r = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-"],
-                       capture_output=True, text=True, encoding="utf-8", check=True)
-    return r.stdout.split("\f")
+    import pymupdf  # 用 PyMuPDF 取页文本，免得依赖 poppler 的 pdftotext
+    doc = pymupdf.open(str(pdf))
+    return [page.get_text("text") for page in doc]
 
 
 def build(headings, pagemap):
