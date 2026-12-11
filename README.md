@@ -114,7 +114,8 @@ figures/             课件插图：render.ps1 渲染页、crop.py 裁图、chec
 setup.md             环境与安装
 tests/               核心解析的单元测试
 笔记规范.md           总结的写法与结构
-样例-色谱第14章.md    写法样例
+样例-色谱第14章.md    写法样例（作者重写，主锚）
+样例-电化学第11章.md  写法样例（钴蓝按规范写，补充）
 ```
 
 ## 读课件
@@ -153,7 +154,7 @@ python -m unittest discover tests
 | 范围 | 许可 |
 |---|---|
 | 代码：`md2pdf.py`、`toc.py`、`pdftext.py`、`pdfheads.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
-| 文档与样例：`README.md`、`setup.md`、`笔记规范.md`、`样例-色谱第14章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
+| 文档与样例：`README.md`、`setup.md`、`笔记规范.md`、`样例-色谱第14章.md`、`样例-电化学第11章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
 | 第三方内容：KaTeX、样例里引用的课件插图 | 各自原始许可，见 [THIRD-PARTY.md](THIRD-PARTY.md) |
 
 复制或改编本仓库的文档时，按 CC BY-NC-SA 4.0 要署名、附协议链接、标明是否修改，并以相同协议发布改编版。
