@@ -38,7 +38,7 @@
   function fit(table) {
     const rows = Array.from(table.rows);
     if (!rows.length) return;
-    const avail = Math.max(table.parentElement.clientWidth, Math.ceil(table.getBoundingClientRect().width));
+    const avail = Math.ceil(table.parentElement.clientWidth) || Math.ceil(table.getBoundingClientRect().width);
     const ncol = Math.max(...rows.map(r => r.cells.length));
     const cells = [];
     for (const r of rows) {
