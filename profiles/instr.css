@@ -1,8 +1,8 @@
 /* 仪器分析：A4，双字体（宋体 + Times New Roman），页脚页码，
    讲解块米黄、练习块淡蓝、目录灰底。 */
 
-@page { size: A4; margin: 16mm 16mm 18mm 16mm; @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 10pt; color: #444; } }
-body { font-family: "Times New Roman", "SimSun", serif; font-size: 12pt; line-height: 1.55; color: #111; }
+@page { size: A4; margin: 16mm 0 18mm 0; @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 10pt; color: #444; } }
+body { font-family: "Times New Roman", "SimSun", serif; font-size: 12pt; line-height: 1.55; color: #111; padding: 0 16mm; }
 h1 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 17pt; text-align: center; margin: 0 0 6px; }
 h2 { font-family: "Times New Roman", "SimHei", sans-serif; font-size: 15pt; margin: 20px 0 8px; break-after: avoid; page-break-after: avoid; }
 h2.chap { text-align: center; page-break-before: always; margin: 0 0 14px; padding-top: 1mm; }
