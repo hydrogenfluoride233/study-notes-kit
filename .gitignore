@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 _tmp/
 *.html
+# 未启用的实验文件
+js/fit_math.js
