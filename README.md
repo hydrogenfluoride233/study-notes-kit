@@ -40,7 +40,7 @@ python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "
 python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 速查版.pdf" --profile instr --quick
 ```
 
-带目录页码（先渲染一遍读回页码，再把目录写进 md 再渲染，md 会被改写）：
+带目录页码（需安装 [PyMuPDF](setup.md)；先渲染定位页码，回写 md 的目录，再出成品）：
 
 ```powershell
 python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 讲解版.pdf" --profile instr
@@ -63,8 +63,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `css` | 文件名 | 相对 `profiles/` 的样式表 |
 | `mhchem` | 真/假 | `$\ce{…}$` 化学式、`$\eq{…}$` 等号上写条件 |
 | `blank` | 真/假 | 答题留白 `<!-- 空 1/2/3 -->`，加 `end` 去掉虚线 |
-| `katex` | 路径 | 可选，KaTeX 安装目录 |
-| `edge` | 路径 | 可选，msedge.exe |
+| `fit_tables` | 真/假 | 按内容收窄表格；`instr` 默认开启 |
 
 ## 加一门新科目
 
