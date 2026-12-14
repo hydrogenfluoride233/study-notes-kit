@@ -128,6 +128,7 @@ def convert(md, base, cfg):
 
     out, lines, i = [], md.split("\n"), 0
     sub = 0
+    block_sub = []
     inq = False
     qb = False
     jjs = False
@@ -175,16 +176,17 @@ def convert(md, base, cfg):
             out.append(render_toc(rows)); continue
         if l.strip() == "<!-- 讲解 -->":
             closeq()
+            block_sub.append(sub)
             out.append("<div class='jj'>"); jjs = True; jjo = True; sub = 0; i += 1; continue
         if l.strip() == "<!-- 练习 -->":
-            closeq(); inq = True; sub = 0; i += 1; continue
+            closeq(); block_sub.append(sub); inq = True; sub = 0; i += 1; continue
         if l.strip() == "<!-- /练习 -->":
-            closeq(); inq = False; i += 1; continue
+            closeq(); inq = False; sub = block_sub.pop() if block_sub else 0; i += 1; continue
         if l.strip() == "<!-- /讲解 -->":
             closeq()
             if jjo:
                 out.append("</div>"); jjo = False
-            jjs = False; i += 1; continue
+            jjs = False; sub = block_sub.pop() if block_sub else 0; i += 1; continue
         if l.strip() == "<!-- aside -->":
             out.append("<div class='aside'>"); i += 1; continue
         if l.strip() == "<!-- /aside -->":
@@ -210,7 +212,7 @@ def convert(md, base, cfg):
             i += 1; continue
         if l.strip() == "---":
             if inq:
-                closeq(); i += 1; continue
+                closeq(); sub = 0; i += 1; continue
             out.append("<hr>"); i += 1; continue
         if l.strip().startswith("|"):
             rows = []

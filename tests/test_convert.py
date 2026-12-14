@@ -59,6 +59,29 @@ class Blocks(unittest.TestCase):
         out = conv("<!-- 练习 -->\n**练 1**\n题面\n<!-- /练习 -->")
         self.assertIn("<div class='q'>", out)
 
+    def test_quiz_separator_resets_answer_indentation(self):
+        out = conv("<!-- 练习 -->\n++9.3++\n\n**解**：答案\n\n后续\n\n---\n\n++9.7++\n<!-- /练习 -->")
+        self.assertIn("<p style='margin-left:2em'>后续</p>", out)
+        self.assertIn("<p><span class=\"bb\">9.7</span></p>", out)
+
+    def test_blocks_isolate_and_restore_indentation(self):
+        for opening, closing in (("讲解", "/讲解"), ("练习", "/练习")):
+            with self.subTest(block=opening):
+                md = (f"1. 正文条目\n\n<!-- {opening} -->\n块内开头\n\n"
+                      f"（1）块内条目\n\n块内后续\n<!-- {closing} -->\n\n正文后续")
+                out = conv(md)
+                self.assertIn("<p>块内开头</p>", out)
+                self.assertIn("<p style='margin-left:5em'>块内后续</p>", out)
+                self.assertIn("<p style='margin-left:2em'>正文后续</p>", out)
+
+    def test_consecutive_blocks_start_without_indentation(self):
+        md = ("<!-- 讲解 -->\n① 讲解条目\n<!-- /讲解 -->\n"
+              "<!-- 练习 -->\n练习开头\n\n**解**：答案\n<!-- /练习 -->\n"
+              "<!-- 讲解 -->\n讲解开头\n<!-- /讲解 -->\n正文")
+        out = conv(md)
+        for text in ("练习开头", "讲解开头", "正文"):
+            self.assertIn(f"<p>{text}</p>", out)
+
     def test_strip_quick(self):
         md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->\n<!-- 练习 -->\n题\n<!-- /练习 -->\n尾"
         self.assertEqual(md2pdf.strip_blocks(md, True).strip(), "正文\n尾")
