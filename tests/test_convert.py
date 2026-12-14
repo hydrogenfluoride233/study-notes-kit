@@ -1,6 +1,9 @@
 """核心解析的单元测试：python -m unittest discover tests"""
+import contextlib
+import io
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -128,6 +131,32 @@ class Inline(unittest.TestCase):
         self.assertFalse(items[0]["display"])
         self.assertTrue(items[1]["display"])
         self.assertIn("@@M0@@", md)
+
+    def test_warns_for_multiple_inline_fractions(self):
+        md = r"$\alpha=\frac{t'_{R2}}{t'_{R1}}=\frac{3.05}{2.65}=1.15$"
+        self.assertEqual(md2pdf.inline_fraction_warnings(md), [(1, r"\alpha=\frac{t'_{R2}}{t'_{R1}}=\frac{3.05}{2.65}=1.15")])
+
+    def test_ignores_display_code_and_single_fraction(self):
+        md = """```latex
+$\\frac{a}{b}=\\frac{c}{d}$
+```
+$$\\frac{a}{b}=\\frac{c}{d}$$
+$L/t_\\mathrm{M}$
+$\\frac{a}{b}$
+"""
+        self.assertEqual(md2pdf.inline_fraction_warnings(md), [])
+
+    def test_warning_reports_included_source_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            source = base / "main.md"
+            included = base / "part.md"
+            source.write_text("<!-- include part.md -->\n", encoding="utf-8")
+            included.write_text("\n$\\frac{a}{b}=\\frac{c}{d}$\n", encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stderr(output):
+                md2pdf.warn_inline_fractions(source.read_text(encoding="utf-8"), source, base)
+            self.assertIn(f"{included.resolve()}:2:", output.getvalue())
 
 
 class Toc(unittest.TestCase):

@@ -287,6 +287,68 @@ def convert(md, base, cfg):
 
 
 MATH_RE = re.compile(r"\$\$(.+?)\$\$|\$(.+?)\$", re.S)
+INLINE_CODE_RE = re.compile(r"`+.*?`+", re.S)
+FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
+
+def inline_fraction_warnings(md):
+    """列出同一行内公式中含多个堆叠分式的行号。"""
+    warnings = []
+    fence_char = None
+    fence_length = 0
+
+    for line_number, line in enumerate(md.splitlines(), start=1):
+        fence = FENCE_RE.match(line)
+        if fence:
+            marker = fence.group(1)
+            if fence_char is None:
+                fence_char, fence_length = marker[0], len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_length:
+                fence_char, fence_length = None, 0
+            continue
+        if fence_char is not None or line.startswith(("    ", "\t")):
+            continue
+
+        text = INLINE_CODE_RE.sub("", line)
+        for match in MATH_RE.finditer(text):
+            if match.group(1) is not None:
+                continue
+            tex = match.group(2)
+            if len(re.findall(r"\\frac\b", tex)) > 1:
+                warnings.append((line_number, tex.strip()))
+
+    return warnings
+
+
+def warn_inline_fractions(md, source, base=None, quick=False):
+    sources = [(source, md)]
+    include_re = re.compile(r"^<!-- include (.+?) -->\s*$", re.M)
+    search_base = base or source.parent
+    seen = set()
+
+    while sources:
+        current_source, current_md = sources.pop()
+        key = current_source.resolve()
+        if key in seen:
+            continue
+        seen.add(key)
+        current_md = strip_blocks(current_md, quick)
+
+        for line_number, _ in inline_fraction_warnings(current_md):
+            print(
+                f"INLINE FRACTION WARNING: {current_source}:{line_number}: "
+                "multiple stacked fractions in one inline formula may render small; "
+                "consider display math",
+                file=sys.stderr,
+            )
+
+        for match in include_re.finditer(current_md):
+            for parent in (current_source.parent, search_base, search_base.parent,
+                           search_base.parent.parent):
+                included = (parent / match.group(1)).resolve()
+                if included.exists():
+                    sources.append((included, included.read_text(encoding="utf-8")))
+                    break
 
 
 def pull_math(md):
@@ -376,6 +438,7 @@ def main(argv=None):
     src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
     base = src.resolve().parent
     md = src.read_text(encoding="utf-8")
+    warn_inline_fractions(md, src, base, a.quick)
     md = expand_includes(md, base)
     md = strip_blocks(md, a.quick)
     md, items = pull_math(md)
