@@ -337,7 +337,7 @@ def warn_inline_fractions(md, source, base=None, quick=False):
         for line_number, _ in inline_fraction_warnings(current_md):
             print(
                 f"INLINE FRACTION WARNING: {current_source}:{line_number}: "
-                "multiple stacked fractions in one inline formula may render small; "
+                "multiple stacked fractions in one inline formula may make the line tall; "
                 "consider display math",
                 file=sys.stderr,
             )
@@ -356,7 +356,10 @@ def pull_math(md):
 
     def rep(m):
         disp = m.group(1) is not None
-        items.append({"tex": (m.group(1) if disp else m.group(2)).strip(), "display": disp})
+        tex = (m.group(1) if disp else m.group(2)).strip()
+        if not disp and not re.search(r"\\(?:display|text|script|scriptscript)style\b", tex):
+            tex = r"\displaystyle " + tex
+        items.append({"tex": tex, "display": disp})
         return f"@@M{len(items)-1}@@"
     return MATH_RE.sub(rep, md), items
 

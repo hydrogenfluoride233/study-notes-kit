@@ -150,7 +150,14 @@ class Inline(unittest.TestCase):
         self.assertEqual(len(items), 2)
         self.assertFalse(items[0]["display"])
         self.assertTrue(items[1]["display"])
+        self.assertTrue(items[0]["tex"].startswith(r"\displaystyle "))
+        self.assertEqual(items[1]["tex"], "b")
         self.assertIn("@@M0@@", md)
+
+    def test_explicit_inline_style_is_kept(self):
+        _, items = md2pdf.pull_math(r"$\textstyle \frac{a}{b}$ 与 $\frac{a}{b}$")
+        self.assertEqual(items[0]["tex"], r"\textstyle \frac{a}{b}")
+        self.assertEqual(items[1]["tex"], r"\displaystyle \frac{a}{b}")
 
     def test_warns_for_multiple_inline_fractions(self):
         md = r"$\alpha=\frac{t'_{R2}}{t'_{R1}}=\frac{3.05}{2.65}=1.15$"
