@@ -74,13 +74,18 @@ def main(argv=None):
         sys.exit(f"{md} 里没有完整的目录标记：要同时有 {START} 和 {END}；"
                  f"不想要目录的 md 直接走 md2pdf.py，不用 toc.py")
     outside = src[:i] + src[j:]
+    token_src = src
+    if a.quick:
+        full_only_re = r"^<!-- 详版正文 -->[ \t]*\n.*?^<!-- /详版正文 -->[ \t]*\n?"
+        outside = re.sub(full_only_re, "", outside, flags=re.M | re.S)
+        token_src = re.sub(full_only_re, "", src, flags=re.M | re.S)
     heads = [(m.group(1), m.group(2).strip())
              for m in re.finditer(r"^(##|###) (.+)$", outside, re.M)]
 
     # 第一遍：临时副本，每个标题后缀一个记号
     tok = [f"ZZH{n:03d}ZZ" for n in range(len(heads))]
     lines, k = [], 0
-    for ln in src.split("\n"):
+    for ln in token_src.split("\n"):
         m = re.match(r"^(##|###) (.+)$", ln)
         if m and k < len(heads):
             ln = f"{m.group(1)} {m.group(2)} {tok[k]}"
