@@ -96,6 +96,19 @@ class Blocks(unittest.TestCase):
         self.assertIn("基础正文", out)
         self.assertNotIn("详版正文", out)
 
+    def test_starred_section_dropped_and_quick_renumbered(self):
+        md = ("## 第 1 章 甲\n### 一、基础*\n基础正文\n\n### 二、核心\n核心正文\n\n"
+              "## 第 2 章 乙\n### 一、补充*\n补充正文\n\n### 二、保留\n保留正文\n")
+        quick = md2pdf.strip_blocks(md, True)
+        self.assertNotIn("基础正文", quick)
+        self.assertNotIn("补充正文", quick)
+        self.assertIn("### 一、核心", quick)
+        self.assertIn("### 一、保留", quick)
+        full = md2pdf.strip_blocks(md, False)
+        self.assertIn("### 一、基础*", full)
+        self.assertIn("### 二、核心", full)
+        self.assertIn("### 二、保留", full)
+
     def test_no_quick_keeps_blocks(self):
         md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->"
         self.assertIn("讲解", md2pdf.strip_blocks(md, False))

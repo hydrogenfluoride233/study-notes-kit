@@ -370,12 +370,53 @@ def render_math(items, katex_dir, mhchem):
     return json.loads(r.stdout)
 
 
+_CN_DIGITS = "零一二三四五六七八九"
+
+
+def cn_number(n):
+    if n < 10:
+        return _CN_DIGITS[n]
+    if n < 20:
+        return "十" + (_CN_DIGITS[n % 10] if n % 10 else "")
+    if n < 100:
+        return _CN_DIGITS[n // 10] + "十" + (_CN_DIGITS[n % 10] if n % 10 else "")
+    return str(n)
+
+
+def _drop_starred_sections(md):
+    out, skipping = [], False
+    for line in md.split("\n"):
+        m = re.match(r"^(#{1,3})\s+(.*)$", line)
+        if m:
+            skipping = m.group(2).rstrip().endswith("*")
+        if not skipping:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _renumber_sections(md):
+    out, count = [], 0
+    for line in md.split("\n"):
+        m = re.match(r"^(##|###) (.*)$", line)
+        if m:
+            if m.group(1) == "##":
+                count = 0
+            else:
+                mm = re.match(r"^[一二三四五六七八九十]+、(.*)$", m.group(2))
+                if mm:
+                    count += 1
+                    line = f"### {cn_number(count)}、{mm.group(1)}"
+        out.append(line)
+    return "\n".join(out)
+
+
 def strip_blocks(md, quick):
     if quick:
         md = re.sub(r"^<!-- 讲解 -->[ \t]*\n.*?^<!-- /讲解 -->[ \t]*\n?", "", md, flags=re.M | re.S)
         md = re.sub(r"^<!-- 练习 -->[ \t]*\n.*?^<!-- /练习 -->[ \t]*\n?", "", md, flags=re.M | re.S)
         md = re.sub(r"^<!-- 详版正文 -->[ \t]*\n.*?^<!-- /详版正文 -->[ \t]*\n?", "", md, flags=re.M | re.S)
-    return md
+        md = _drop_starred_sections(md)
+    return _renumber_sections(md)
 
 
 def expand_includes(md, base):

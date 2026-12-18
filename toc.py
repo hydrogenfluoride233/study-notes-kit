@@ -17,6 +17,8 @@ import re
 import subprocess
 import sys
 
+import md2pdf
+
 HERE = pathlib.Path(__file__).resolve().parent
 MD2PDF = HERE / "md2pdf.py"
 START, END = "<!-- TOC -->", "<!-- /TOC -->"
@@ -67,18 +69,15 @@ def main(argv=None):
     md = pathlib.Path(a.src).resolve()
     pdf = pathlib.Path(a.dst)
     src = md.read_text(encoding="utf-8")
+    work_src = md2pdf.strip_blocks(src, a.quick)
     try:
-        i = src.index(START)
-        j = src.index(END)
+        i = work_src.index(START)
+        j = work_src.index(END)
     except ValueError:
         sys.exit(f"{md} 里没有完整的目录标记：要同时有 {START} 和 {END}；"
                  f"不想要目录的 md 直接走 md2pdf.py，不用 toc.py")
-    outside = src[:i] + src[j:]
-    token_src = src
-    if a.quick:
-        full_only_re = r"^<!-- 详版正文 -->[ \t]*\n.*?^<!-- /详版正文 -->[ \t]*\n?"
-        outside = re.sub(full_only_re, "", outside, flags=re.M | re.S)
-        token_src = re.sub(full_only_re, "", src, flags=re.M | re.S)
+    outside = work_src[:i] + work_src[j:]
+    token_src = work_src
     heads = [(m.group(1), m.group(2).strip())
              for m in re.finditer(r"^(##|###) (.+)$", outside, re.M)]
 
