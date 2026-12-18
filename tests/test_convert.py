@@ -89,6 +89,13 @@ class Blocks(unittest.TestCase):
         md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->\n<!-- 练习 -->\n题\n<!-- /练习 -->\n尾"
         self.assertEqual(md2pdf.strip_blocks(md, True).strip(), "正文\n尾")
 
+    def test_full_body_stays_in_full_and_drops_in_quick(self):
+        md = "正文\n<!-- 详版正文 -->\n### 一、基础\n基础正文\n<!-- /详版正文 -->\n尾"
+        self.assertEqual(md2pdf.strip_blocks(md, True).strip(), "正文\n尾")
+        out = conv(md)
+        self.assertIn("基础正文", out)
+        self.assertNotIn("详版正文", out)
+
     def test_no_quick_keeps_blocks(self):
         md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->"
         self.assertIn("讲解", md2pdf.strip_blocks(md, False))
