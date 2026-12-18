@@ -167,6 +167,10 @@ $\\frac{a}{b}$
 
 
 class Toc(unittest.TestCase):
+    def test_topic_is_chapter(self):
+        self.assertTrue(md2pdf.is_chapter("专题 凝胶化理论"))
+        self.assertIn("class='chap'", conv("## 专题 凝胶化理论\n\n正文"))
+
     def test_rows(self):
         out = md2pdf.render_toc([["标题", "页"], ["---", "---"],
                                  ["**第 1 章 甲**", "1"], ["　一、乙", "2"]])

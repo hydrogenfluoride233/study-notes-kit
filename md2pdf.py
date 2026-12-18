@@ -118,7 +118,7 @@ def render_toc(rows):
 
 
 def is_chapter(text):
-    return bool(re.match(r"^第\s*\d+\s*章", text.strip()))
+    return bool(re.match(r"^(第\s*\d+\s*章|专题)", text.strip()))
 
 
 def convert(md, base, cfg):
