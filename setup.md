@@ -10,7 +10,7 @@
 | Edge | 无头打印 PDF | Windows 默认装在 `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`，不在默认位置用 `--edge` 指定 |
 | PyMuPDF | `toc.py` 定位目录页码；`pdftext.py`、`pdfheads.py` 抽取 PDF 文字 | 用这三个脚本时必需：`python -m pip install pymupdf`；只用 `md2pdf.py` 不需要 |
 
-`katex\render.js` 只要求所给目录下有 `node_modules\katex`。不想在仓库里装，就用 `--katex` 指向已经装好的别处（含 mhchem）：
+`katex\render.js` 只要求所给目录下有 `node_modules\katex`（标准 KaTeX 包自带 mhchem 扩展）。不想在仓库里装，就用 `--katex` 指向已经装好的别处：
 
 ```powershell
 python md2pdf.py in.md out.pdf --profile summary --katex "D:\path\to\katex"

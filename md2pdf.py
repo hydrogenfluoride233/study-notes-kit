@@ -7,8 +7,9 @@
 
     name       显示名
     css        相对 profiles/ 的样式表
-    mhchem     化学式 $\\ce{…}$ 与等号条件宏 \\eq{…}
     blank      答题留白 <!-- 空 1/2/3 -->，加 end 去掉虚线
+
+所有版式默认支持 mhchem 化学式 $\\ce{…}$ 与等号条件宏 \\eq{…}。
 
 一级条目固定认 `1. `（点后空格）。
 
@@ -360,10 +361,10 @@ def pull_math(md):
     return MATH_RE.sub(rep, md), items
 
 
-def render_math(items, katex_dir, mhchem):
+def render_math(items, katex_dir):
     if not items:
         return []
-    cmd = ["node", str(RENDER_JS)] + (["--mhchem"] if mhchem else [])
+    cmd = ["node", str(RENDER_JS)]
     r = subprocess.run(cmd, input=json.dumps(items), capture_output=True,
                        text=True, encoding="utf-8", cwd=str(katex_dir), check=True)
     return json.loads(r.stdout)
@@ -482,7 +483,7 @@ def main(argv=None):
     md = expand_includes(md, base)
     md = strip_blocks(md, a.quick)
     md, items = pull_math(md)
-    rendered = render_math(items, katex_dir, cfg.get("mhchem", False))
+    rendered = render_math(items, katex_dir)
     body = convert(md, base, cfg)
     body = re.sub(r"<p>@@M(\d+)@@</p>", lambda m: f"<div class='disp'>{rendered[int(m.group(1))]}</div>", body)
     body = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], body)

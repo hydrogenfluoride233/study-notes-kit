@@ -9,7 +9,7 @@
 | 层 | 管什么 | 在哪 |
 |---|---|---|
 | 核心 | 解析 Markdown、渲染编号与色块、调 KaTeX、Edge 无头导出 | `md2pdf.py`、`katex/render.js` |
-| 版式 | 字体字号、页边距、表格与色块样式、条目怎么编号、要不要 mhchem 与答题留白 | `profiles/<名字>.toml` + 同名 `.css` |
+| 版式 | 字体字号、页边距、表格与色块样式、条目怎么编号、要不要答题留白 | `profiles/<名字>.toml` + 同名 `.css` |
 | 共用骨架 | 各版式共用的排版基元（编号条目、列表、独立公式） | `css/base.css` |
 
 这是工具仓库，不带任何一科的资料；资料在各自的目录或仓库里，只引用这里的命令。
@@ -53,7 +53,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | 版式 | 用途 | 特点 |
 |---|---|---|
 | `summary` | 仪器分析、物化、高分子这类课程总结 | 12pt、行距 1.55；章另起一页并居中；页脚页码；讲解块米黄、练习块淡蓝；表格只有横线；静态目录条 |
-| `worksheet` | 高一化学家教卷（练习卷、教师版） | 13pt、行距 1.6；无页脚页码；表格整宽左对齐；mhchem 化学式；`<!-- 空 N -->` 答题留白 |
+| `worksheet` | 高一化学家教卷（练习卷、教师版） | 13pt、行距 1.6；无页脚页码；表格整宽左对齐；`<!-- 空 N -->` 答题留白 |
 | `labreport` | 物化等实验报告（参照有机化学实验报告版式） | A4；上下边距 25.4mm、左右 31.7mm；宋体＋Times New Roman 10.5pt、行距 1.48；标题 16pt 黑体加粗居中，日期行右对齐（华文楷体）；公式西文 Times New Roman；一级标题黑体加粗 12pt；三线表满版心（顶底 1.5pt、表头下 0.75pt），表题居中，图注 10.5pt；页脚居中页码 9pt |
 
 版式配置项（TOML）：
@@ -62,7 +62,6 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 |---|---|---|
 | `name` | 字符串 | 显示名 |
 | `css` | 文件名 | 相对 `profiles/` 的样式表 |
-| `mhchem` | 真/假 | `$\ce{…}$` 化学式、`$\eq{…}$` 等号上写条件 |
 | `blank` | 真/假 | 答题留白 `<!-- 空 1/2/3 -->`，加 `end` 去掉虚线 |
 | `fit_tables` | 真/假 | 按内容收窄表格；`summary` 开启，`labreport` 关闭 |
 
@@ -70,7 +69,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 
 1. 抄一份最接近的版式：`profiles/summary.toml` 与 `profiles/summary.css` 改成 `<科目>.toml`、`<科目>.css`。
 2. 只改版式要变的部分：字号、行距、页边距、标题与表格样式；条目、色块、目录的结构别动，那些在核心和 `css/base.css` 里。
-3. TOML 里 `css` 指向新样式表，`mhchem`、`blank` 按这份资料的实际写法定。
+3. TOML 里 `css` 指向新样式表，`blank` 按这份资料的实际写法定。
 4. 核心不动。要加新的 Markdown 记号，改 `md2pdf.py`，各版式一起受益。
 
 ## 支持的写法
@@ -89,7 +88,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `<!-- include 文件.md -->` | 把另一份 md 原样展开在这里 |
 | `<!-- 空 1/2/3 -->` | 答题留白（`blank = true` 的版式） |
 | `![说明](图/x.png){60%}` | 图，相对 md 所在目录，宽度为版心的 60% |
-| `$…$`、`$$…$$` | 公式，KaTeX 渲染；`$\ce{…}$` 要版式开 `mhchem` |
+| `$…$`、`$$…$$` | 公式，KaTeX 渲染；所有版式默认载入 mhchem，`$\ce{…}$` 写化学式与反应方程式，`$\eq{…}$` 写等号上条件 |
 
 独立公式超出当前版心时，`summary` 版式会让 KaTeX 在顶层的运算符、关系符分段处自动折行，不缩小字号。
 行内公式自动按 `\displaystyle` 排版，`$...$` 里的分式、根式、求和不用写成线性式也不会被压小；想保留紧凑写法时在公式开头写 `\textstyle`。
@@ -111,7 +110,7 @@ pdftext.py           抽 PDF 正文
 pdfheads.py          逐页首行（看课件节标题）
 css/base.css         共用骨架
 profiles/            版式：summary、worksheet、labreport 各一套 toml + css
-katex/render.js      公式渲染（node，按需载入 mhchem）
+katex/render.js      公式渲染（node，默认载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
 figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式
 setup.md             环境与安装

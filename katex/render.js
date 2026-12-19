@@ -1,10 +1,9 @@
 // stdin: JSON [{tex, display}] -> stdout: JSON [html]
-// cwd 是 KaTeX 安装目录（含 node_modules/katex）；加 --mhchem 载入化学式扩展与 \eq 宏。
+// cwd 是 KaTeX 安装目录（含 node_modules/katex）；默认载入 mhchem 扩展与 \eq 宏。
 const path = require('path');
 const root = process.cwd();
 const katex = require(path.join(root, 'node_modules/katex'));
-const mhchem = process.argv.includes('--mhchem');
-if (mhchem) require(path.join(root, 'node_modules/katex/dist/contrib/mhchem.js'));
+require(path.join(root, 'node_modules/katex/dist/contrib/mhchem.js'));
 const macros = {'\\eq': '\\xlongequal{\\text{#1}}'};
 
 let buf = '';

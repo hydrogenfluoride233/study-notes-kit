@@ -1,5 +1,4 @@
 name = "实验报告"
 css = "labreport.css"
-mhchem = false
 blank = false
 fit_tables = false
