@@ -2,7 +2,7 @@
 
 用法:
     python md2pdf.py <in.md> <out.pdf> --profile summary [--quick]
-    python md2pdf.py <in.md> <out.pdf> --profile labreport --formal
+    python md2pdf.py <in.md> <out.pdf> --profile labreport --submit
 
 版式与开关在 profiles/<name>.toml 里，样式表是同目录的 css 文件：
 
@@ -16,7 +16,7 @@
 
 开关:
     --quick          讲解块、练习块、星标节一起去掉（速查版）
-    --formal         去掉标题末尾带 * 的整节，不重新编号（实验报告正式版）
+    --submit         去掉标题末尾带 * 的整节，不重新编号（实验报告提交版）
     --katex DIR      覆盖 KaTeX 目录
     --edge EXE       覆盖 Edge 路径
 """
@@ -476,8 +476,8 @@ def main(argv=None):
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True, help="profiles/ 下的版式名")
     ap.add_argument("--quick", action="store_true", help="讲解块、练习块、星标节一起去掉（速查版）")
-    ap.add_argument("--formal", action="store_true",
-                    help="去掉标题末尾带 * 的整节，不重新编号（实验报告正式版）")
+    ap.add_argument("--submit", action="store_true",
+                    help="去掉标题末尾带 * 的整节，不重新编号（实验报告提交版）")
     ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
     ap.add_argument("--edge", help="msedge.exe 路径")
     a = ap.parse_args(argv)
@@ -492,7 +492,7 @@ def main(argv=None):
     src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
     base = src.resolve().parent
     md = src.read_text(encoding="utf-8")
-    if a.formal:
+    if a.submit:
         md = drop_starred_sections(md)
     warn_inline_fractions(md, src, base, a.quick)
     md = expand_includes(md, base)
