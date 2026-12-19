@@ -6,7 +6,7 @@
 
 课件插图与文字的抽取工具、SMILES 画结构式工具也在仓库里，见「读课件」「课件插图」「SMILES 画结构式」三节。
 
-写法正本见《笔记规范》（总结版笔记）与《实验报告规范》（实验报告）。
+写法正本见《总结规范》与《实验报告规范》。
 
 | 层 | 管什么 | 在哪 |
 |---|---|---|
@@ -117,7 +117,7 @@ katex/package.json   依赖清单，node_modules 不入库
 figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式
 setup.md             环境与安装
 tests/               核心解析的单元测试
-笔记规范.md           总结的写法与结构
+总结规范.md           总结的写法与结构
 实验报告规范.md       实验报告的版式、Markdown 写法与数据处理
 样例-色谱第14章.md    写法样例（作者重写，主锚）
 样例-电化学第11章.md  写法样例（钴蓝按规范写，补充）
@@ -171,7 +171,7 @@ python -m unittest discover tests
 | 范围 | 许可 |
 |---|---|
 | 代码：`md2pdf.py`、`toc.py`、`pdftext.py`、`pdfheads.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
-| 文档与样例：`README.md`、`setup.md`、`笔记规范.md`、`实验报告规范.md`、`样例-色谱第14章.md`、`样例-电化学第11章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
+| 文档与样例：`README.md`、`setup.md`、`总结规范.md`、`实验报告规范.md`、`样例-色谱第14章.md`、`样例-电化学第11章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
 | 第三方内容：KaTeX、样例里引用的课件插图 | 各自原始许可，见 [THIRD-PARTY.md](THIRD-PARTY.md) |
 
 复制或改编本仓库的文档时，按 CC BY-NC-SA 4.0 要署名、附协议链接、标明是否修改，并以相同协议发布改编版。
