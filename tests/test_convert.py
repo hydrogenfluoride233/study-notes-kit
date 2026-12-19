@@ -126,6 +126,18 @@ class OmitStarred(unittest.TestCase):
         md = "# 实验\n\n## 七、实验数据处理\n正文\n"
         self.assertEqual(md2pdf.omit_starred_sections(md), md)
 
+    def test_star_marker_is_not_rendered_in_heading(self):
+        md = "# 实验：X\n\n## 一、实验项目风险评估*\n\n### 一、子项*\n正文\n\n## 七、实验数据处理\n\n保留正文\n"
+        out = conv(md)
+        for text in ("一、实验项目风险评估", "一、子项"):
+            self.assertIn(text, out)
+        self.assertNotIn("风险评估*", out)
+        self.assertNotIn("子项*", out)
+        filtered = md2pdf.omit_starred_sections(md)
+        self.assertNotIn("实验项目风险评估", filtered)
+        self.assertNotIn("子项", filtered)
+        self.assertIn("七、实验数据处理", filtered)
+
 
 class Blank(unittest.TestCase):
     MD = "1. 题面\n<!-- 空 2 -->"

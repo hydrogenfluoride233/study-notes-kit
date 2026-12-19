@@ -197,8 +197,11 @@ def convert(md, base, cfg):
             closeq()
             sub = 0
             n, txt = len(m.group(1)), m.group(2)
-            cls = " class='chap'" if n == 2 and is_chapter(txt) else ""
-            out.append(f"<h{n}{cls}>{inline(txt)}</h{n}>"); last_text = txt; i += 1; continue
+            shown = txt.rstrip()
+            if shown.endswith("*"):
+                shown = shown[:-1].rstrip()
+            cls = " class='chap'" if n == 2 and is_chapter(shown) else ""
+            out.append(f"<h{n}{cls}>{inline(shown)}</h{n}>"); last_text = shown; i += 1; continue
         m = re.match(r"!\[(.*?)\]\((.+?)\)(?:\{(\d+)%\})?\s*$", l.strip())
         if m:
             cap, path, w = m.group(1), m.group(2), m.group(3) or "60"
