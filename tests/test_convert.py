@@ -107,35 +107,24 @@ class Blocks(unittest.TestCase):
         self.assertIn("讲解", md2pdf.strip_blocks(md, False))
 
 
-class FromSection(unittest.TestCase):
+class OmitStarred(unittest.TestCase):
     MD = ("# 实验：X\n\n2026 年 12 月 17 日\n\n"
-          "## 一、目的\n\n目的正文\n<!-- include missing.md -->\n\n"
-          "## 七、实验数据处理\n\n保留正文\n\n## 八、实验结论\n\n结论\n")
+          "## 一、目的*\n\n目的正文\n<!-- include missing.md -->\n\n"
+          "## 二、原理*\n\n### 一、子项\n子项正文\n\n"
+          "## 七、实验数据处理\n\n保留正文\n\n### 一、说明\n说明正文\n\n"
+          "## 八、实验结论\n\n结论\n\n## 九、讨论\n\n讨论\n")
 
-    def test_keeps_prefix_and_target_section(self):
-        out = md2pdf.keep_from_section(self.MD, "七、实验数据处理")
-        for text in ("# 实验：X", "2026 年 12 月 17 日", "## 七、实验数据处理", "保留正文", "## 八、实验结论", "结论"):
+    def test_drops_starred_sections_without_renumbering(self):
+        out = md2pdf.omit_starred_sections(self.MD)
+        for text in ("# 实验：X", "2026 年 12 月 17 日", "## 七、实验数据处理", "保留正文",
+                     "### 一、说明", "说明正文", "## 八、实验结论", "## 九、讨论"):
             self.assertIn(text, out)
-        for text in ("## 一、目的", "目的正文", "<!-- include missing.md -->"):
+        for text in ("## 一、目的", "目的正文", "<!-- include missing.md -->", "## 二、原理", "子项正文"):
             self.assertNotIn(text, out)
 
-    def test_accepts_full_heading_and_first_match(self):
-        md = "# T\n\n## 甲\n前\n\n## 七、实验数据处理\n第一次\n\n## 七、实验数据处理\n第二次\n"
-        out = md2pdf.keep_from_section(md, "## 七、实验数据处理")
-        self.assertIn("第一次", out)
-        self.assertIn("第二次", out)
-        self.assertNotIn("前", out)
-
-    def test_missing_section_raises_with_available_headings(self):
-        with self.assertRaises(ValueError) as ctx:
-            md2pdf.keep_from_section(self.MD, "九、不存在")
-        self.assertIn("找不到二级标题「九、不存在」", str(ctx.exception))
-        self.assertIn("七、实验数据处理", str(ctx.exception))
-
-    def test_missing_when_no_h2(self):
-        with self.assertRaises(ValueError) as ctx:
-            md2pdf.keep_from_section("# 只有标题\n正文\n", "七、实验数据处理")
-        self.assertIn("没有 ## 标题", str(ctx.exception))
+    def test_keeps_everything_when_no_starred_sections(self):
+        md = "# 实验\n\n## 七、实验数据处理\n正文\n"
+        self.assertEqual(md2pdf.omit_starred_sections(md), md)
 
 
 class Blank(unittest.TestCase):
