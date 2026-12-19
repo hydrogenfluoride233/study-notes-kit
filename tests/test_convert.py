@@ -128,7 +128,7 @@ class OmitStarred(unittest.TestCase):
 
     def test_star_marker_is_not_rendered_in_heading(self):
         md = "# 实验：X\n\n## 一、实验项目风险评估*\n\n### 一、子项*\n正文\n\n## 七、实验数据处理\n\n保留正文\n"
-        out = conv(md)
+        out = conv(md, strip_star=True)
         for text in ("一、实验项目风险评估", "一、子项"):
             self.assertIn(text, out)
         self.assertNotIn("风险评估*", out)
@@ -137,6 +137,10 @@ class OmitStarred(unittest.TestCase):
         self.assertNotIn("实验项目风险评估", filtered)
         self.assertNotIn("子项", filtered)
         self.assertIn("七、实验数据处理", filtered)
+
+    def test_summary_keeps_star_marker_by_default(self):
+        out = conv("### 一、基础*\n正文\n")
+        self.assertIn("一、基础*", out)
 
 
 class Blank(unittest.TestCase):

@@ -2,3 +2,4 @@ name = "实验报告"
 css = "labreport.css"
 blank = false
 fit_tables = false
+strip_star = true      # 星标只作过滤标记，标题显示时不带 *
