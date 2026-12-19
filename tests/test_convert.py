@@ -115,7 +115,7 @@ class OmitStarred(unittest.TestCase):
           "## 八、实验结论\n\n结论\n\n## 九、讨论\n\n讨论\n")
 
     def test_drops_starred_sections_without_renumbering(self):
-        out = md2pdf.omit_starred_sections(self.MD)
+        out = md2pdf.drop_starred_sections(self.MD)
         for text in ("# 实验：X", "2026 年 12 月 17 日", "## 七、实验数据处理", "保留正文",
                      "### 一、说明", "说明正文", "## 八、实验结论", "## 九、讨论"):
             self.assertIn(text, out)
@@ -124,23 +124,17 @@ class OmitStarred(unittest.TestCase):
 
     def test_keeps_everything_when_no_starred_sections(self):
         md = "# 实验\n\n## 七、实验数据处理\n正文\n"
-        self.assertEqual(md2pdf.omit_starred_sections(md), md)
+        self.assertEqual(md2pdf.drop_starred_sections(md), md)
 
-    def test_star_marker_is_not_rendered_in_heading(self):
+    def test_star_marker_stays_in_headings(self):
         md = "# 实验：X\n\n## 一、实验项目风险评估*\n\n### 一、子项*\n正文\n\n## 七、实验数据处理\n\n保留正文\n"
-        out = conv(md, strip_star=True)
-        for text in ("一、实验项目风险评估", "一、子项"):
+        out = conv(md)
+        for text in ("一、实验项目风险评估*", "一、子项*"):
             self.assertIn(text, out)
-        self.assertNotIn("风险评估*", out)
-        self.assertNotIn("子项*", out)
-        filtered = md2pdf.omit_starred_sections(md)
+        filtered = md2pdf.drop_starred_sections(md)
         self.assertNotIn("实验项目风险评估", filtered)
         self.assertNotIn("子项", filtered)
         self.assertIn("七、实验数据处理", filtered)
-
-    def test_summary_keeps_star_marker_by_default(self):
-        out = conv("### 一、基础*\n正文\n")
-        self.assertIn("一、基础*", out)
 
 
 class Blank(unittest.TestCase):

@@ -2,7 +2,7 @@
 
 用法:
     python md2pdf.py <in.md> <out.pdf> --profile summary [--quick]
-    python md2pdf.py <in.md> <out.pdf> --profile labreport --omit-starred
+    python md2pdf.py <in.md> <out.pdf> --profile labreport --formal
 
 版式与开关在 profiles/<name>.toml 里，样式表是同目录的 css 文件：
 
@@ -16,7 +16,7 @@
 
 开关:
     --quick          讲解块、练习块、星标节一起去掉（速查版）
-    --omit-starred   去掉标题末尾带 * 的整节，不重新编号（实验报告正式版）
+    --formal         去掉标题末尾带 * 的整节，不重新编号（实验报告正式版）
     --katex DIR      覆盖 KaTeX 目录
     --edge EXE       覆盖 Edge 路径
 """
@@ -197,13 +197,8 @@ def convert(md, base, cfg):
             closeq()
             sub = 0
             n, txt = len(m.group(1)), m.group(2)
-            shown = txt
-            if cfg.get("strip_star", False):
-                shown = shown.rstrip()
-                if shown.endswith("*"):
-                    shown = shown[:-1].rstrip()
-            cls = " class='chap'" if n == 2 and is_chapter(shown) else ""
-            out.append(f"<h{n}{cls}>{inline(shown)}</h{n}>"); last_text = shown; i += 1; continue
+            cls = " class='chap'" if n == 2 and is_chapter(txt) else ""
+            out.append(f"<h{n}{cls}>{inline(txt)}</h{n}>"); last_text = txt; i += 1; continue
         m = re.match(r"!\[(.*?)\]\((.+?)\)(?:\{(\d+)%\})?\s*$", l.strip())
         if m:
             cap, path, w = m.group(1), m.group(2), m.group(3) or "60"
@@ -429,7 +424,7 @@ def strip_blocks(md, quick):
     return _renumber_sections(md)
 
 
-def omit_starred_sections(md):
+def drop_starred_sections(md):
     """去掉标题末尾带 * 的整节；不重新编号。"""
     return _drop_starred_sections(md)
 
@@ -481,7 +476,7 @@ def main(argv=None):
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True, help="profiles/ 下的版式名")
     ap.add_argument("--quick", action="store_true", help="讲解块、练习块、星标节一起去掉（速查版）")
-    ap.add_argument("--omit-starred", action="store_true",
+    ap.add_argument("--formal", action="store_true",
                     help="去掉标题末尾带 * 的整节，不重新编号（实验报告正式版）")
     ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
     ap.add_argument("--edge", help="msedge.exe 路径")
@@ -497,8 +492,8 @@ def main(argv=None):
     src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
     base = src.resolve().parent
     md = src.read_text(encoding="utf-8")
-    if a.omit_starred:
-        md = omit_starred_sections(md)
+    if a.formal:
+        md = drop_starred_sections(md)
     warn_inline_fractions(md, src, base, a.quick)
     md = expand_includes(md, base)
     md = strip_blocks(md, a.quick)
