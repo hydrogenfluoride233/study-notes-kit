@@ -34,7 +34,7 @@ cd ..
 python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 讲解版.pdf" --profile instr
 ```
 
-速查版（去掉讲解块和练习块，留下正文与作业题答案）：
+速查版（只留正文，去掉讲解块、练习块、详版正文和星标节）：
 
 ```powershell
 python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 速查版.pdf" --profile instr --quick
@@ -99,7 +99,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 
 | 开关 | 作用 |
 |---|---|
-| `--quick` | 讲解块、练习块、详版正文一起去掉（速查版） |
+| `--quick` | 讲解块、练习块、详版正文、星标节一起去掉（速查版） |
 | `--katex DIR` | 指定 KaTeX 安装目录 |
 | `--edge EXE` | 指定 msedge.exe |
 
@@ -157,7 +157,7 @@ python figures\smiles_to_img.py "O=C1CCCCCN1" "图\己内酰胺.png" --width 360
 python -m unittest discover tests
 ```
 
-不需要 Node 和 Edge，只测解析：编号、讲解/练习块、速查版删块、答题留白、行内标记、目录行。
+不需要 Node 和 Edge，只测解析：编号、讲解/练习/详版正文块、星标节重编号、速查版删块、答题留白、行内标记与公式样式、专题分页、目录行。
 
 ## 现状
 
