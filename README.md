@@ -141,6 +141,16 @@ tests/               核心解析的单元测试
 
 `render.ps1` 用 Windows 自带的 `Windows.Data.Pdf`，路径必须是全反斜杠的绝对路径。
 
+## SMILES 画结构式
+
+常见小分子的键线式可以用 RDKit 直接生成 SVG（矢量，推荐）或 PNG，再按 `![说明](图/xxx.svg){60%}` 插入笔记。复杂反应式、机理图和带颜色的多步路线仍用 ChemDraw 画好导出。
+
+```powershell
+pip install rdkit
+python figures\smiles_to_img.py "O=C(O)c1ccc(C(=O)O)cc1" "D:\.学习资料\高分子化学\图\对苯二甲酸.svg"
+python figures\smiles_to_img.py "O=C1CCCCCN1" "图\己内酰胺.png" --width 360 --height 260
+```
+
 ## 测试
 
 ```powershell
