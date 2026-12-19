@@ -187,10 +187,6 @@ def convert(md, base, cfg):
             if jjo:
                 out.append("</div>"); jjo = False
             jjs = False; sub = block_sub.pop() if block_sub else 0; i += 1; continue
-        if l.strip() == "<!-- aside -->":
-            out.append("<div class='aside'>"); i += 1; continue
-        if l.strip() == "<!-- /aside -->":
-            out.append("</div>"); i += 1; continue
         if l.strip().startswith("<!--") and l.strip().endswith("-->"):
             i += 1; continue
         m = re.match(r"(#{1,4}) (.*)", l)
