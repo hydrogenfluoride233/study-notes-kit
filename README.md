@@ -2,7 +2,7 @@
 
 [![许可](https://img.shields.io/badge/许可-CC_BY--NC--SA_4.0-lightgrey.svg)](LICENSE)
 
-学习笔记工具包，核心是把 Markdown 总结排成 PDF：一份公共核心，每门课一套版式。
+学习笔记工具包，核心是把 Markdown 总结、实验报告排成 PDF：一份公共核心，每门课一套版式。
 
 课件插图与文字的抽取工具、SMILES 画结构式工具也在仓库里，见「读课件」「课件插图」「SMILES 画结构式」三节。
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | 核心 | 解析 Markdown、渲染编号与色块、调 KaTeX、Edge 无头导出 | `md2pdf.py`、`katex/render.js` |
 | 版式 | 字体字号、页边距、表格与色块样式、条目怎么编号、要不要 mhchem 与答题留白 | `profiles/<名字>.toml` + 同名 `.css` |
-| 共用骨架 | 两套版式都一样的排版基元（编号条目、列表、独立公式） | `css/base.css` |
+| 共用骨架 | 各版式共用的排版基元（编号条目、列表、独立公式） | `css/base.css` |
 
 这是工具仓库，不带任何一科的资料；资料在各自的目录或仓库里，只引用这里的命令。
 
@@ -54,6 +54,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 |---|---|---|
 | `summary` | 仪器分析、物化、高分子这类课程总结 | 12pt、行距 1.55；章另起一页并居中；页脚页码；讲解块米黄、练习块淡蓝；表格只有横线；静态目录条 |
 | `worksheet` | 高一化学家教卷（练习卷、教师版） | 13pt、行距 1.6；无页脚页码；表格整宽左对齐；mhchem 化学式；`<!-- 空 N -->` 答题留白 |
+| `labreport` | 物化等实验报告（参照有机化学实验报告版式） | A4；上下边距 25.4mm、左右 31.7mm；宋体＋Times New Roman 10.5pt、行距 1.48；标题 16pt 宋体加粗居中，日期行华文楷体；一级标题黑体加粗 12pt；三线表满版心（顶底 1.5pt、表头下 0.75pt），表题居中，图注 10.5pt；页脚居中页码 9pt |
 
 版式配置项（TOML）：
 
@@ -63,14 +64,14 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `css` | 文件名 | 相对 `profiles/` 的样式表 |
 | `mhchem` | 真/假 | `$\ce{…}$` 化学式、`$\eq{…}$` 等号上写条件 |
 | `blank` | 真/假 | 答题留白 `<!-- 空 1/2/3 -->`，加 `end` 去掉虚线 |
-| `fit_tables` | 真/假 | 按内容收窄表格；`summary` 默认开启 |
+| `fit_tables` | 真/假 | 按内容收窄表格；`summary` 开启，`labreport` 关闭 |
 
 ## 加一门新科目
 
 1. 抄一份最接近的版式：`profiles/summary.toml` 与 `profiles/summary.css` 改成 `<科目>.toml`、`<科目>.css`。
 2. 只改版式要变的部分：字号、行距、页边距、标题与表格样式；条目、色块、目录的结构别动，那些在核心和 `css/base.css` 里。
 3. TOML 里 `css` 指向新样式表，`mhchem`、`blank` 按这份资料的实际写法定。
-4. 核心不动。要加新的 Markdown 记号，改 `md2pdf.py`，两套版式一起受益。
+4. 核心不动。要加新的 Markdown 记号，改 `md2pdf.py`，各版式一起受益。
 
 ## 支持的写法
 
@@ -110,7 +111,7 @@ toc.py               目录页码
 pdftext.py           抽 PDF 正文
 pdfheads.py          逐页首行（看课件节标题）
 css/base.css         共用骨架
-profiles/            版式：summary、worksheet 各一套 toml + css
+profiles/            版式：summary、worksheet、labreport 各一套 toml + css
 katex/render.js      公式渲染（node，按需载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
 figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式

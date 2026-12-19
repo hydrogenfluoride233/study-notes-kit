@@ -1,0 +1,51 @@
+/* 实验报告：A4，宋体＋Times New Roman 五号，黑体小四加粗一级标题，
+   三线表、页脚居中页码，版式参照有机化学实验报告。 */
+
+@page {
+  size: A4;
+  margin: 25.4mm 31.7mm;
+  @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 9pt; color: #000; }
+}
+body { margin: 0; padding: 0; font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 10.5pt; line-height: 1.48; color: #000; }
+
+h1 { font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 16pt; font-weight: bold; text-align: center; line-height: 1.5; margin: 5pt 0 0; }
+h1 + p { text-align: center; font-family: "Times New Roman", "STKaiti", "KaiTi", "华文楷体", serif; font-size: 10.5pt; line-height: 1.48; margin: 16pt 0 0; }
+h2 { font-family: "Times New Roman", "SimHei", "黑体", sans-serif; font-size: 12pt; font-weight: bold; line-height: 1.4; margin: 34pt 0 2pt; break-after: avoid; page-break-after: avoid; }
+h1 + h2, h1 + p + h2 { margin-top: 14pt; }
+h3 { font-family: "Times New Roman", "SimHei", "黑体", sans-serif; font-size: 10.5pt; font-weight: bold; line-height: 1.48; margin: 9pt 0 1pt; break-after: avoid; page-break-after: avoid; }
+h4 { font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 10.5pt; font-weight: normal; line-height: 1.48; margin: 6pt 0 1pt; break-after: avoid; page-break-after: avoid; }
+
+p { margin: 2pt 0; text-align: justify; }
+b, strong { font-family: "Times New Roman", "SimHei", "黑体", sans-serif; font-weight: normal; }
+ul { margin: 2pt 0; padding-left: 24pt; }
+li { margin: 0; }
+.numitem { margin-top: 0; margin-bottom: 0; }
+/* 条目缩进对齐有机报告：一级编号在左，正文悬挂缩进；续行与所属层对齐 */
+div.numitem[style="margin-left:1em"] { margin-left: 2.4em !important; }
+div.numitem[style="margin-left:1em"] > .n { min-width: 2.1em; }
+p[style="margin-left:2em"] { margin-left: 4.5em !important; }
+div.numitem[style="margin-left:2em"] { margin-left: 4.5em !important; }
+div.numitem[style="margin-left:2em"] > .n { min-width: 2.8em; }
+p[style="margin-left:5em"] { margin-left: 7.3em !important; }
+div.numitem[style="margin-left:5em"] { margin-left: 7.3em !important; }
+div.numitem[style="margin-left:5em"] > .n { min-width: 1.6em; }
+p[style="margin-left:6em"] { margin-left: 8.9em !important; }
+blockquote { margin: 2pt 0 2pt 2em; padding: 0; border: none; background: none; font-size: 10.5pt; color: #000; }
+
+/* 三线表：顶线、表底线 1.5 pt，表头下横线 0.75 pt，无竖线；表宽铺满版心 */
+div:has(> table) { margin-left: 0 !important; margin-right: 0 !important; }
+table { border-collapse: collapse; width: 100%; max-width: 100%; margin: 3pt 0 8pt; font-size: 10.5pt; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; break-inside: avoid; page-break-inside: avoid; }
+th, td { border: none; padding: 2.5pt 3pt; text-align: center; vertical-align: middle; line-height: 1.35; text-wrap: balance; }
+th { font-weight: normal; border-bottom: 0.75pt solid #000; }
+/* 紧接表格上方的段落按表题居中排 */
+p:has(+ div > table) { text-align: center; margin: 7pt 0 1pt; margin-left: 0 !important; break-after: avoid; page-break-after: avoid; }
+
+/* 图与图题 */
+figure { margin: 6pt 0 8pt !important; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+figure img { max-height: 16cm !important; }
+figure figcaption { font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 10.5pt !important; color: #000 !important; line-height: 1.4; margin-top: 3pt; }
+
+.katex { font-size: 1.02em; }
+.disp { margin: 4pt 0; }
+.rr, .bb { color: #000; font-family: inherit; }
+hr { border: none; height: 6pt; margin: 0; }
