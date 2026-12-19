@@ -13,7 +13,7 @@
 一级条目固定认 `1. `（点后空格）。
 
 开关:
-    --quick          讲解块、练习块、详版正文、星标节一起去掉（速查版）
+    --quick          讲解块、练习块、星标节一起去掉（速查版）
     --katex DIR      覆盖 KaTeX 目录
     --edge EXE       覆盖 Edge 路径
 """
@@ -413,7 +413,6 @@ def strip_blocks(md, quick):
     if quick:
         md = re.sub(r"^<!-- 讲解 -->[ \t]*\n.*?^<!-- /讲解 -->[ \t]*\n?", "", md, flags=re.M | re.S)
         md = re.sub(r"^<!-- 练习 -->[ \t]*\n.*?^<!-- /练习 -->[ \t]*\n?", "", md, flags=re.M | re.S)
-        md = re.sub(r"^<!-- 详版正文 -->[ \t]*\n.*?^<!-- /详版正文 -->[ \t]*\n?", "", md, flags=re.M | re.S)
         md = _drop_starred_sections(md)
     return _renumber_sections(md)
 
@@ -464,7 +463,7 @@ def main(argv=None):
     ap.add_argument("src")
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True, help="profiles/ 下的版式名")
-    ap.add_argument("--quick", action="store_true", help="讲解块、练习块、详版正文、星标节一起去掉（速查版）")
+    ap.add_argument("--quick", action="store_true", help="讲解块、练习块、星标节一起去掉（速查版）")
     ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
     ap.add_argument("--edge", help="msedge.exe 路径")
     a = ap.parse_args(argv)

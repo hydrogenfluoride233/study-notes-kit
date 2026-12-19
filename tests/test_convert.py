@@ -89,13 +89,6 @@ class Blocks(unittest.TestCase):
         md = "正文\n<!-- 讲解 -->\n讲解\n<!-- /讲解 -->\n<!-- 练习 -->\n题\n<!-- /练习 -->\n尾"
         self.assertEqual(md2pdf.strip_blocks(md, True).strip(), "正文\n尾")
 
-    def test_full_body_stays_in_full_and_drops_in_quick(self):
-        md = "正文\n<!-- 详版正文 -->\n### 一、基础\n基础正文\n<!-- /详版正文 -->\n尾"
-        self.assertEqual(md2pdf.strip_blocks(md, True).strip(), "正文\n尾")
-        out = conv(md)
-        self.assertIn("基础正文", out)
-        self.assertNotIn("详版正文", out)
-
     def test_starred_section_dropped_and_quick_renumbered(self):
         md = ("## 第 1 章 甲\n### 一、基础*\n基础正文\n\n### 二、核心\n核心正文\n\n"
               "## 第 2 章 乙\n### 一、补充*\n补充正文\n\n### 二、保留\n保留正文\n")

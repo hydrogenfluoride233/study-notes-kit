@@ -60,7 +60,7 @@ def main(argv=None):
     ap.add_argument("src")
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True)
-    ap.add_argument("--quick", action="store_true", help="讲解块、练习块、详版正文、星标节一起去掉（速查版）")
+    ap.add_argument("--quick", action="store_true", help="讲解块、练习块、星标节一起去掉（速查版）")
     ap.add_argument("--katex", help="KaTeX 目录")
     ap.add_argument("--edge", help="msedge.exe 路径")
     a = ap.parse_args(argv)
