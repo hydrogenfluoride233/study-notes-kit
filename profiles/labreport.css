@@ -1,4 +1,4 @@
-/* 实验报告：A4，宋体＋Times New Roman 五号，黑体小四加粗一级标题，
+/* 实验报告：A4，宋体＋Times New Roman 五号，标题黑体居中、日期右对齐，
    三线表、页脚居中页码，版式参照有机化学实验报告。 */
 
 @page {
@@ -8,8 +8,8 @@
 }
 body { margin: 0; padding: 0; font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 10.5pt; line-height: 1.48; color: #000; }
 
-h1 { font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 16pt; font-weight: bold; text-align: center; line-height: 1.5; margin: 5pt 0 0; }
-h1 + p { text-align: center; font-family: "Times New Roman", "STKaiti", "KaiTi", "华文楷体", serif; font-size: 10.5pt; line-height: 1.48; margin: 16pt 0 0; }
+h1 { font-family: "Times New Roman", "SimHei", "黑体", sans-serif; font-size: 16pt; font-weight: normal; text-align: center; line-height: 1.5; margin: 5pt 0 0; }
+h1 + p { text-align: right; font-family: "Times New Roman", "STKaiti", "KaiTi", "华文楷体", serif; font-size: 10.5pt; line-height: 1.48; margin: 16pt 0 0; }
 h2 { font-family: "Times New Roman", "SimHei", "黑体", sans-serif; font-size: 12pt; font-weight: bold; line-height: 1.4; margin: 34pt 0 2pt; break-after: avoid; page-break-after: avoid; }
 h1 + h2, h1 + p + h2 { margin-top: 14pt; }
 h3 { font-family: "Times New Roman", "SimHei", "黑体", sans-serif; font-size: 10.5pt; font-weight: bold; line-height: 1.48; margin: 9pt 0 1pt; break-after: avoid; page-break-after: avoid; }
@@ -45,7 +45,8 @@ figure { margin: 6pt 0 8pt !important; text-align: center; break-inside: avoid; 
 figure img { max-height: 16cm !important; }
 figure figcaption { font-family: "Times New Roman", "SimSun", "宋体", serif; font-size: 10.5pt !important; color: #000 !important; line-height: 1.4; margin-top: 3pt; }
 
-.katex { font-size: 1.02em; }
+.katex { font-family: "Times New Roman", serif; font-size: 1.02em; }
+.katex .mathnormal, .katex .mathit { font-family: "Times New Roman", serif; }
 .disp { margin: 4pt 0; }
 .rr, .bb { color: #000; font-family: inherit; }
 hr { border: none; height: 6pt; margin: 0; }
