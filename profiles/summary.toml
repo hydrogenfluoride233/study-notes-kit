@@ -1,5 +1,5 @@
-name = "仪器分析"
-css = "instr.css"
+name = "总结"
+css = "summary.css"
 mhchem = false
 blank = false
 fit_tables = true      # 表格列宽按内容收窄，像 Word 的「根据内容调整表格」

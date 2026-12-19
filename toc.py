@@ -1,7 +1,7 @@
 """给总结 md 生成静态目录页码。
 
 用法:
-    python toc.py <in.md> <out.pdf> --profile instr [--quick]
+    python toc.py <in.md> <out.pdf> --profile summary [--quick]
 
 md 里要有标记:
     <!-- TOC -->

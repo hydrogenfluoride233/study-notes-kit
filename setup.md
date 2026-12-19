@@ -13,7 +13,7 @@
 `katex\render.js` 只要求所给目录下有 `node_modules\katex`。不想在仓库里装，就用 `--katex` 指向已经装好的别处（含 mhchem）：
 
 ```powershell
-python md2pdf.py in.md out.pdf --profile instr --katex "D:\path\to\katex"
+python md2pdf.py in.md out.pdf --profile summary --katex "D:\path\to\katex"
 ```
 
 ## 可选

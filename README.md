@@ -31,19 +31,19 @@ cd ..
 讲课版（正文 + 讲解 + 穿插练习）：
 
 ```powershell
-python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 讲解版.pdf" --profile instr
+python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 讲解版.pdf" --profile summary
 ```
 
 速查版（只留正文，去掉讲解块、练习块、详版正文和星标节）：
 
 ```powershell
-python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 速查版.pdf" --profile instr --quick
+python md2pdf.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 速查版.pdf" --profile summary --quick
 ```
 
 带目录页码（需安装 [PyMuPDF](setup.md)；先渲染定位页码，回写 md 的目录，再出成品）：
 
 ```powershell
-python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 讲解版.pdf" --profile instr
+python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\.学习资料\仪器分析\成品PDF\色谱部分 讲解版.pdf" --profile summary
 ```
 
 两个路径都写绝对路径。公式默认用仓库 `katex\` 下的 KaTeX（先照「安装」装一次）；想用别处已装好的，加 `--katex <目录>`。
@@ -52,7 +52,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 
 | 版式 | 用途 | 特点 |
 |---|---|---|
-| `instr` | 仪器分析、物化、高分子这类课程总结 | 12pt、行距 1.55；章另起一页并居中；页脚页码；讲解块米黄、练习块淡蓝；表格只有横线；静态目录条 |
+| `summary` | 仪器分析、物化、高分子这类课程总结 | 12pt、行距 1.55；章另起一页并居中；页脚页码；讲解块米黄、练习块淡蓝；表格只有横线；静态目录条 |
 | `worksheet` | 高一化学家教卷（练习卷、教师版） | 13pt、行距 1.6；无页脚页码；表格整宽左对齐；mhchem 化学式；`<!-- 空 N -->` 答题留白 |
 
 版式配置项（TOML）：
@@ -63,11 +63,11 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `css` | 文件名 | 相对 `profiles/` 的样式表 |
 | `mhchem` | 真/假 | `$\ce{…}$` 化学式、`$\eq{…}$` 等号上写条件 |
 | `blank` | 真/假 | 答题留白 `<!-- 空 1/2/3 -->`，加 `end` 去掉虚线 |
-| `fit_tables` | 真/假 | 按内容收窄表格；`instr` 默认开启 |
+| `fit_tables` | 真/假 | 按内容收窄表格；`summary` 默认开启 |
 
 ## 加一门新科目
 
-1. 抄一份最接近的版式：`profiles/instr.toml` 与 `profiles/instr.css` 改成 `<科目>.toml`、`<科目>.css`。
+1. 抄一份最接近的版式：`profiles/summary.toml` 与 `profiles/summary.css` 改成 `<科目>.toml`、`<科目>.css`。
 2. 只改版式要变的部分：字号、行距、页边距、标题与表格样式；条目、色块、目录的结构别动，那些在核心和 `css/base.css` 里。
 3. TOML 里 `css` 指向新样式表，`mhchem`、`blank` 按这份资料的实际写法定。
 4. 核心不动。要加新的 Markdown 记号，改 `md2pdf.py`，两套版式一起受益。
@@ -91,7 +91,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `![说明](图/x.png){60%}` | 图，相对 md 所在目录，宽度为版心的 60% |
 | `$…$`、`$$…$$` | 公式，KaTeX 渲染；`$\ce{…}$` 要版式开 `mhchem` |
 
-独立公式超出当前版心时，`instr` 版式会让 KaTeX 在顶层的运算符、关系符分段处自动折行，不缩小字号。
+独立公式超出当前版心时，`summary` 版式会让 KaTeX 在顶层的运算符、关系符分段处自动折行，不缩小字号。
 行内公式自动按 `\displaystyle` 排版，`$...$` 里的分式、根式、求和不用写成线性式也不会被压小；想保留紧凑写法时在公式开头写 `\textstyle`。
 
 ## 开关
@@ -110,7 +110,7 @@ toc.py               目录页码
 pdftext.py           抽 PDF 正文
 pdfheads.py          逐页首行（看课件节标题）
 css/base.css         共用骨架
-profiles/            版式：instr、worksheet 各一套 toml + css
+profiles/            版式：summary、worksheet 各一套 toml + css
 katex/render.js      公式渲染（node，按需载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
 figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式
@@ -162,7 +162,7 @@ python -m unittest discover tests
 
 ## 现状
 
-仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile worksheet`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
+仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile summary`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile worksheet`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
 
 ## 授权｜License
 

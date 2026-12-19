@@ -1,7 +1,7 @@
 """study-notes-kit：Markdown 总结 → PDF 的公共核心。
 
 用法:
-    python md2pdf.py <in.md> <out.pdf> --profile instr [--quick]
+    python md2pdf.py <in.md> <out.pdf> --profile summary [--quick]
 
 版式与开关在 profiles/<name>.toml 里，样式表是同目录的 css 文件：
 
