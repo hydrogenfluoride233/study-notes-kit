@@ -1,4 +1,4 @@
-name = "家教"
-css = "jiajiao.css"
+name = "练习卷"
+css = "worksheet.css"
 mhchem = true         # $\ce{…}$ 化学式，$\eq{…}$ 等号上写条件
 blank = true          # <!-- 空 1/2/3 --> 答题留白，加 end 去掉虚线

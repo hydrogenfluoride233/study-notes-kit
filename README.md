@@ -4,7 +4,7 @@
 
 学习笔记工具包，核心是把 Markdown 总结排成 PDF：一份公共核心，每门课一套版式。
 
-课件插图与文字的抽取工具也在仓库里，见「读课件」与「课件插图」两节。
+课件插图与文字的抽取工具、SMILES 画结构式工具也在仓库里，见「读课件」「课件插图」「SMILES 画结构式」三节。
 
 | 层 | 管什么 | 在哪 |
 |---|---|---|
@@ -53,7 +53,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | 版式 | 用途 | 特点 |
 |---|---|---|
 | `instr` | 仪器分析、物化、高分子这类课程总结 | 12pt、行距 1.55；章另起一页并居中；页脚页码；讲解块米黄、练习块淡蓝；表格只有横线；静态目录条 |
-| `jiajiao` | 高一化学家教卷 | 13pt、行距 1.6；无页脚页码；表格整宽左对齐；mhchem 化学式；`<!-- 空 N -->` 答题留白 |
+| `worksheet` | 高一化学家教卷（练习卷、教师版） | 13pt、行距 1.6；无页脚页码；表格整宽左对齐；mhchem 化学式；`<!-- 空 N -->` 答题留白 |
 
 版式配置项（TOML）：
 
@@ -110,10 +110,10 @@ toc.py               目录页码
 pdftext.py           抽 PDF 正文
 pdfheads.py          逐页首行（看课件节标题）
 css/base.css         共用骨架
-profiles/            版式：instr、jiajiao 各一套 toml + css
+profiles/            版式：instr、worksheet 各一套 toml + css
 katex/render.js      公式渲染（node，按需载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
-figures/             课件插图：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边
+figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式
 setup.md             环境与安装
 tests/               核心解析的单元测试
 笔记规范.md           总结的写法与结构
@@ -150,6 +150,8 @@ python figures\smiles_to_img.py "O=C(O)c1ccc(C(=O)O)cc1" "D:\.学习资料\高�
 python figures\smiles_to_img.py "O=C1CCCCCN1" "图\己内酰胺.png" --width 360 --height 260
 ```
 
+输出扩展名决定格式（`.svg` 或 `.png`）；`--width`、`--height` 调整画布大小，默认 320×240。RDKit 只在用这个脚本时需要，见 [setup.md](setup.md)。
+
 ## 测试
 
 ```powershell
@@ -160,7 +162,7 @@ python -m unittest discover tests
 
 ## 现状
 
-仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile jiajiao`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
+仪器分析已改用这里的核心出 PDF：4 份总结的讲解版、速查版都走 `toc.py --profile instr`，旧的 `仪器分析\tools\` 已撤掉，裁图三件挪进 `figures/`。家教从下一份材料起用 `--profile worksheet`，源文件按 `1. ` 写；12-10 及以前的 `1)` 存档不重出，`家教\tools\md2pdf.py` 只留给这些旧存档。`~\.claude\石绿\tools\pdf\md2pdf.py` 那份旧共享副本已废弃，不再维护。
 
 ## 授权｜License
 
