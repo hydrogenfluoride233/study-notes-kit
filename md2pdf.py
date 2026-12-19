@@ -2,6 +2,7 @@
 
 用法:
     python md2pdf.py <in.md> <out.pdf> --profile summary [--quick]
+    python md2pdf.py <in.md> <out.pdf> --profile labreport --from-section "七、实验数据处理"
 
 版式与开关在 profiles/<name>.toml 里，样式表是同目录的 css 文件：
 
@@ -15,6 +16,7 @@
 
 开关:
     --quick          讲解块、练习块、星标节一起去掉（速查版）
+    --from-section TXT  只保留文首到第一个 ## 之前的内容 + 匹配的 ## 起至文末
     --katex DIR      覆盖 KaTeX 目录
     --edge EXE       覆盖 Edge 路径
 """
@@ -418,6 +420,27 @@ def strip_blocks(md, quick):
     return _renumber_sections(md)
 
 
+def keep_from_section(md, heading):
+    """保留文首标题/日期到第一个 ## 之前的内容，再从匹配的 ## 起到文末。"""
+    target = heading.strip()
+    if target.startswith("## "):
+        target = target[3:].strip()
+    lines = md.split("\n")
+    heads = []
+    for i, line in enumerate(lines):
+        m = re.match(r"^##\s+(.*)$", line)
+        if m:
+            heads.append((i, m.group(1).strip()))
+    if not heads:
+        raise ValueError(f"找不到二级标题「{target}」：文件里没有 ## 标题")
+    first = heads[0][0]
+    for i, text in heads:
+        if text == target:
+            return "\n".join(lines[:first] + lines[i:])
+    available = "、".join(text for _, text in heads)
+    raise ValueError(f"找不到二级标题「{target}」；现有二级标题：{available}")
+
+
 def expand_includes(md, base):
     def _include(m):
         for b in (base, base.parent, base.parent.parent):
@@ -465,6 +488,8 @@ def main(argv=None):
     ap.add_argument("dst")
     ap.add_argument("--profile", required=True, help="profiles/ 下的版式名")
     ap.add_argument("--quick", action="store_true", help="讲解块、练习块、星标节一起去掉（速查版）")
+    ap.add_argument("--from-section", metavar="TXT",
+                    help="只保留第一个 ## 之前的内容，再从文本等于 TXT 的 ## 到文末（如 七、实验数据处理）")
     ap.add_argument("--katex", help="KaTeX 目录（含 node_modules/katex）")
     ap.add_argument("--edge", help="msedge.exe 路径")
     a = ap.parse_args(argv)
@@ -479,6 +504,11 @@ def main(argv=None):
     src, dst = pathlib.Path(a.src), pathlib.Path(a.dst)
     base = src.resolve().parent
     md = src.read_text(encoding="utf-8")
+    if a.from_section:
+        try:
+            md = keep_from_section(md, a.from_section)
+        except ValueError as exc:
+            sys.exit(f"{src}: {exc}")
     warn_inline_fractions(md, src, base, a.quick)
     md = expand_includes(md, base)
     md = strip_blocks(md, a.quick)
