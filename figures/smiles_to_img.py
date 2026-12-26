@@ -2,10 +2,10 @@
 
 用法:
     python smiles_to_img.py "O=C(O)c1ccc(C(=O)O)cc1" "D:\\.学习资料\\高分子化学\\图\\对苯二甲酸.svg"
-    python smiles_to_img.py "O=C1CCCCCN1" "图/己内酰胺.png" --width 360 --height 260
+    python smiles_to_img.py "O=C1CCCCCN1" "辅助文档/02 逐步聚合/己内酰胺.png" --width 360 --height 260
 
 依赖 RDKit：pip install rdkit
-SVG 用 Markdown 图片语法引用：![说明](图/xxx.svg){60%}
+SVG 用 Markdown 图片语法引用：![说明](../辅助文档/<章节>/xxx.svg){60%}
 """
 import argparse
 import pathlib

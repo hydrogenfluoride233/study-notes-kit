@@ -101,7 +101,7 @@ python toc.py "D:\.学习资料\仪器分析\色谱\色谱部分 总结.md" "D:\
 | `<!-- TOC -->` … `<!-- /TOC -->` | 静态目录条；里面是「标题 \| 页」表，页码由 `toc.py` 重写 |
 | `<!-- include 文件.md -->` | 把另一份 md 原样展开在这里 |
 | `<!-- 空 1/2/3 -->` | 答题留白（`blank = true` 的版式） |
-| `![说明](图/x.png){60%}` | 图，相对 md 所在目录，宽度为版心的 60% |
+| `![说明](../辅助文档/<章节>/x.png){60%}` | 图，相对 md 所在目录，宽度为版心的 60% |
 | `$…$`、`$$…$$` | 公式，KaTeX 渲染；所有版式默认载入 mhchem，`$\ce{…}$` 写化学式与反应方程式，`$\eq{…}$` 写等号上条件 |
 
 独立公式超出当前版心时，`summary` 版式会让 KaTeX 在顶层的运算符、关系符分段处自动折行，不缩小字号。
@@ -158,12 +158,12 @@ tests/               核心解析与补丁脚本的单元测试
 
 ## SMILES 画结构式
 
-常见小分子的键线式可以用 RDKit 直接生成 SVG（矢量，推荐）或 PNG，再按 `![说明](图/xxx.svg){60%}` 插入笔记。复杂反应式、机理图和带颜色的多步路线仍用 ChemDraw 画好导出。
+常见小分子的键线式可以用 RDKit 直接生成 SVG（矢量，推荐）或 PNG，再按 `![说明](../辅助文档/<章节>/xxx.svg){60%}` 插入笔记。复杂反应式、机理图和带颜色的多步路线仍用 ChemDraw 画好导出。
 
 ```powershell
 pip install rdkit
-python figures\smiles_to_img.py "O=C(O)c1ccc(C(=O)O)cc1" "D:\.学习资料\高分子化学\图\对苯二甲酸.svg"
-python figures\smiles_to_img.py "O=C1CCCCCN1" "图\己内酰胺.png" --width 360 --height 260
+python figures\smiles_to_img.py "O=C(O)c1ccc(C(=O)O)cc1" "D:\.学习资料\高分子化学\辅助文档\02 逐步聚合\对苯二甲酸.svg"
+python figures\smiles_to_img.py "O=C1CCCCCN1" "辅助文档\02 逐步聚合\己内酰胺.png" --width 360 --height 260
 ```
 
 输出扩展名决定格式（`.svg` 或 `.png`）；`--width`、`--height` 调整画布大小，默认 320×240。RDKit 只在用这个脚本时需要，见 [setup.md](setup.md)。
