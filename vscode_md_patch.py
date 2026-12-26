@@ -24,8 +24,11 @@ BACKUP_CSS = "md-preview.css.orig"
 
 ORIGINAL_JS_SHA256 = "dc32e6db206c53049258f9712bb6981c57d913847727f3e57a2cf443d8e80466"
 ORIGINAL_CSS_SHA256 = "36477f5440a3b17d835a60953ad233686bf17c253eb255b494f7d506426f898e"
-OLD_PATCHED_JS_SHA256 = "c026f680178a0f39b4fb028182415000a3bc2becbdec5226f588bb0f13f04171"
-PATCHED_JS_SHA256 = "6a8eb241efeb335f93ecb21435fe3b2ed39dd93a121e2543f954a3e079a55bdb"
+OLD_PATCHED_JS_SHA256S = {
+    "c026f680178a0f39b4fb028182415000a3bc2becbdec5226f588bb0f13f04171",
+    "6a8eb241efeb335f93ecb21435fe3b2ed39dd93a121e2543f954a3e079a55bdb",
+}
+PATCHED_JS_SHA256 = "b1f607d09d3887537a76f6d14555b7f7df591272c7889c8e3a25b91e9a223838"
 PATCHED_CSS_SHA256 = "099f98d69932830636a605e031e4a59ef026136c593de3012557bf9a56e24ec9"
 
 ORIGINAL_DG = (
@@ -55,7 +58,7 @@ function dgWrapEnd(o){
 }
 '''
 
-JS_HELPERS = r'''function dgWrapStart(e){
+PREV_JS_HELPERS = r'''function dgWrapStart(e){
   return e
     .replace(/^<!-- 讲解 -->[ \t]*$/gm, "\n\nMDJJSTART\n\n")
     .replace(/^<!-- \/讲解 -->[ \t]*$/gm, "\n\nMDJJEND\n\n")
@@ -68,6 +71,22 @@ function dgWrapEnd(o){
     .replace(/<p[^>]*>MDJJEND<\/p>/g, '</div>')
     .replace(/<p[^>]*data-line="(\d+)"[^>]*>MDLXSTART<\/p>/g, '<div class="lx-vscode code-line" data-line="$1">')
     .replace(/<p[^>]*>MDLXEND<\/p>/g, '</div>');
+}
+'''
+
+JS_HELPERS = r'''function dgWrapStart(e){
+  return e
+    .replace(/^<!-- 讲解 -->[ \t]*$/gm, "# MDJJSTART")
+    .replace(/^<!-- \/讲解 -->[ \t]*$/gm, "# MDJJEND")
+    .replace(/^<!-- 练习 -->[ \t]*$/gm, "# MDLXSTART")
+    .replace(/^<!-- \/练习 -->[ \t]*$/gm, "# MDLXEND");
+}
+function dgWrapEnd(o){
+  return o
+    .replace(/<h1[^>]*>MDJJSTART<\/h1>/g, '<div class="jj-vscode">')
+    .replace(/<h1[^>]*>MDJJEND<\/h1>/g, '</div>')
+    .replace(/<h1[^>]*>MDLXSTART<\/h1>/g, '<div class="lx-vscode">')
+    .replace(/<h1[^>]*>MDLXEND<\/h1>/g, '</div>');
 }
 '''
 
@@ -95,7 +114,7 @@ def patch_extension_js(text: str) -> str:
 
 
 def restore_extension_js(text: str) -> str:
-    for helpers in (JS_HELPERS, OLD_JS_HELPERS):
+    for helpers in (JS_HELPERS, PREV_JS_HELPERS, OLD_JS_HELPERS):
         if text.endswith(helpers):
             base = text[: -len(helpers)]
             if base.count(PATCHED_DG) != 1:
@@ -107,9 +126,10 @@ def restore_extension_js(text: str) -> str:
 def upgrade_extension_js(text: str) -> str:
     if text.endswith(JS_HELPERS):
         raise PatchError("extension.js 已经是最新补丁")
-    if not text.endswith(OLD_JS_HELPERS):
-        raise PatchError("extension.js 不是本工具的旧版补丁")
-    return text[: -len(OLD_JS_HELPERS)] + JS_HELPERS
+    for helpers in (PREV_JS_HELPERS, OLD_JS_HELPERS):
+        if text.endswith(helpers):
+            return text[: -len(helpers)] + JS_HELPERS
+    raise PatchError("extension.js 不是本工具的旧版补丁")
 
 
 def patch_preview_css(text: str) -> str:
@@ -139,7 +159,7 @@ def _js_state(data: bytes) -> str:
         return "original"
     if digest == PATCHED_JS_SHA256:
         return "patched"
-    if digest == OLD_PATCHED_JS_SHA256:
+    if digest in OLD_PATCHED_JS_SHA256S:
         return "old_patched"
     return "unknown"
 
@@ -221,7 +241,7 @@ def _cmd_check(ext_dir: Path, backup_dir: Path) -> int:
     if js_state == css_state == "patched":
         print("状态：已打补丁；重载 VS Code 窗口后生效")
     elif js_state == "old_patched" and css_state == "patched":
-        print("状态：旧版补丁；运行 --apply 更新滚动同步行锚点")
+        print("状态：旧版补丁；运行 --apply 更新为保持源码行数的新版")
     elif js_state == css_state == "original":
         print("状态：未打补丁；运行 --apply 应用")
     else:
@@ -255,7 +275,7 @@ def _cmd_apply(ext_dir: Path, backup_dir: Path) -> int:
     js_path.write_bytes(js_out)
     css_path.write_bytes(css_out)
     if js_state == "old_patched":
-        print("已更新到新版补丁（保留滚动同步行锚点）；重载 VS Code 窗口后生效。")
+        print("已更新到新版补丁（保持源码行数、修复并排滚动同步）；重载 VS Code 窗口后生效。")
     else:
         print("已打补丁；重载 VS Code 窗口后生效。")
     print(f"备份目录：{backup_dir}")

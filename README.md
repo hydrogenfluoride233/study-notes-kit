@@ -177,7 +177,7 @@ python vscode_md_patch.py --check
 python vscode_md_patch.py --apply
 ```
 
-`--apply` 默认，`--check` 只检查，`--revert` 还原原版；重载 VS Code 窗口后生效。扩展升级会覆盖补丁，升级后重跑 `--apply`；旧版补丁重跑 `--apply` 会更新为保留滚动同步行锚点的新版。扩展装在非默认目录用 `--ext-dir <目录>`；原文件备份在 `~\.study-notes-kit\vscode-md-backup\nettrash.md-vscode-1.7.0\`。细节见 [setup.md](setup.md)。
+`--apply` 默认，`--check` 只检查，`--revert` 还原原版；重载 VS Code 窗口后生效。扩展升级会覆盖补丁，升级后重跑 `--apply`；旧版补丁重跑 `--apply` 会更新为保持源码行数、修复并排滚动同步的新版。扩展装在非默认目录用 `--ext-dir <目录>`；原文件备份在 `~\.study-notes-kit\vscode-md-backup\nettrash.md-vscode-1.7.0\`。细节见 [setup.md](setup.md)。
 
 ## 测试
 
