@@ -35,4 +35,4 @@ python vscode_md_patch.py --check
 python vscode_md_patch.py --apply
 ```
 
-`--apply` 是默认动作，`--check` 只检查状态，`--revert` 用备份还原原版。打完补丁或还原后重载 VS Code 窗口生效。扩展升级会覆盖补丁，升级后重跑 `--apply`。脚本默认找 `~\.vscode\extensions\nettrash.md-vscode-1.7.0`，扩展装在别处用 `--ext-dir <目录>`；原文件备份在 `~\.study-notes-kit\vscode-md-backup\nettrash.md-vscode-1.7.0\`，可用 `--backup-dir` 指定。脚本只支持 1.7.0 原版或已打本补丁的版本，其他版本不匹配时直接报错、不改文件。
+`--apply` 是默认动作，`--check` 只检查状态，`--revert` 用备份还原原版。打完补丁或还原后重载 VS Code 窗口生效。扩展升级会覆盖补丁，升级后重跑 `--apply`；旧版补丁重跑 `--apply` 会更新为保留滚动同步行锚点的新版。脚本默认找 `~\.vscode\extensions\nettrash.md-vscode-1.7.0`，扩展装在别处用 `--ext-dir <目录>`；原文件备份在 `~\.study-notes-kit\vscode-md-backup\nettrash.md-vscode-1.7.0\`，可用 `--backup-dir` 指定。脚本只支持 1.7.0 原版或已打本补丁的版本，其他版本不匹配时直接报错、不改文件。

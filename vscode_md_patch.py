@@ -24,7 +24,8 @@ BACKUP_CSS = "md-preview.css.orig"
 
 ORIGINAL_JS_SHA256 = "dc32e6db206c53049258f9712bb6981c57d913847727f3e57a2cf443d8e80466"
 ORIGINAL_CSS_SHA256 = "36477f5440a3b17d835a60953ad233686bf17c253eb255b494f7d506426f898e"
-PATCHED_JS_SHA256 = "c026f680178a0f39b4fb028182415000a3bc2becbdec5226f588bb0f13f04171"
+OLD_PATCHED_JS_SHA256 = "c026f680178a0f39b4fb028182415000a3bc2becbdec5226f588bb0f13f04171"
+PATCHED_JS_SHA256 = "6a8eb241efeb335f93ecb21435fe3b2ed39dd93a121e2543f954a3e079a55bdb"
 PATCHED_CSS_SHA256 = "099f98d69932830636a605e031e4a59ef026136c593de3012557bf9a56e24ec9"
 
 ORIGINAL_DG = (
@@ -38,7 +39,7 @@ PATCHED_DG = (
     'a=fg(r,s);o=dgWrapEnd(o);return`<div ${Ui(r,i)} ${Sa}="${a}">'
 )
 
-JS_HELPERS = r'''function dgWrapStart(e){
+OLD_JS_HELPERS = r'''function dgWrapStart(e){
   return e
     .replace(/^<!-- 讲解 -->[ \t]*$/gm, "\n\nMDJJSTART\n\n")
     .replace(/^<!-- \/讲解 -->[ \t]*$/gm, "\n\nMDJJEND\n\n")
@@ -50,6 +51,22 @@ function dgWrapEnd(o){
     .replace(/<p[^>]*>MDJJSTART<\/p>/g, '<div class="jj-vscode">')
     .replace(/<p[^>]*>MDJJEND<\/p>/g, '</div>')
     .replace(/<p[^>]*>MDLXSTART<\/p>/g, '<div class="lx-vscode">')
+    .replace(/<p[^>]*>MDLXEND<\/p>/g, '</div>');
+}
+'''
+
+JS_HELPERS = r'''function dgWrapStart(e){
+  return e
+    .replace(/^<!-- 讲解 -->[ \t]*$/gm, "\n\nMDJJSTART\n\n")
+    .replace(/^<!-- \/讲解 -->[ \t]*$/gm, "\n\nMDJJEND\n\n")
+    .replace(/^<!-- 练习 -->[ \t]*$/gm, "\n\nMDLXSTART\n\n")
+    .replace(/^<!-- \/练习 -->[ \t]*$/gm, "\n\nMDLXEND\n\n");
+}
+function dgWrapEnd(o){
+  return o
+    .replace(/<p[^>]*data-line="(\d+)"[^>]*>MDJJSTART<\/p>/g, '<div class="jj-vscode code-line" data-line="$1">')
+    .replace(/<p[^>]*>MDJJEND<\/p>/g, '</div>')
+    .replace(/<p[^>]*data-line="(\d+)"[^>]*>MDLXSTART<\/p>/g, '<div class="lx-vscode code-line" data-line="$1">')
     .replace(/<p[^>]*>MDLXEND<\/p>/g, '</div>');
 }
 '''
@@ -78,12 +95,21 @@ def patch_extension_js(text: str) -> str:
 
 
 def restore_extension_js(text: str) -> str:
-    if not text.endswith(JS_HELPERS):
-        raise PatchError("extension.js 末尾没有本工具的补丁片段")
-    base = text[: -len(JS_HELPERS)]
-    if base.count(PATCHED_DG) != 1:
-        raise PatchError("extension.js 的补丁片段不匹配")
-    return base.replace(PATCHED_DG, ORIGINAL_DG)
+    for helpers in (JS_HELPERS, OLD_JS_HELPERS):
+        if text.endswith(helpers):
+            base = text[: -len(helpers)]
+            if base.count(PATCHED_DG) != 1:
+                raise PatchError("extension.js 的补丁片段不匹配")
+            return base.replace(PATCHED_DG, ORIGINAL_DG)
+    raise PatchError("extension.js 末尾没有本工具的补丁片段")
+
+
+def upgrade_extension_js(text: str) -> str:
+    if text.endswith(JS_HELPERS):
+        raise PatchError("extension.js 已经是最新补丁")
+    if not text.endswith(OLD_JS_HELPERS):
+        raise PatchError("extension.js 不是本工具的旧版补丁")
+    return text[: -len(OLD_JS_HELPERS)] + JS_HELPERS
 
 
 def patch_preview_css(text: str) -> str:
@@ -104,6 +130,17 @@ def file_state(data: bytes, original_sha: str, patched_sha: str) -> str:
         return "original"
     if digest == patched_sha:
         return "patched"
+    return "unknown"
+
+
+def _js_state(data: bytes) -> str:
+    digest = sha256_bytes(data)
+    if digest == ORIGINAL_JS_SHA256:
+        return "original"
+    if digest == PATCHED_JS_SHA256:
+        return "patched"
+    if digest == OLD_PATCHED_JS_SHA256:
+        return "old_patched"
     return "unknown"
 
 
@@ -133,7 +170,7 @@ def _read_files(ext_dir: Path) -> tuple[bytes, bytes]:
 def _original_bytes(data: bytes, state: str, kind: str) -> bytes:
     if state == "original":
         return data
-    if state != "patched":
+    if state not in ("patched", "old_patched"):
         raise PatchError(f"{kind} 与 nettrash.md-vscode 1.7.0 的已知内容不匹配；可能已被更新或改过，未改动文件")
     try:
         text = data.decode("utf-8")
@@ -166,13 +203,13 @@ def _ensure_backup(
 
 
 def _status_text(state: str) -> str:
-    return {"original": "未打补丁", "patched": "已打补丁"}.get(state, "未知")
+    return {"original": "未打补丁", "patched": "已打补丁", "old_patched": "旧版补丁（可更新）"}.get(state, "未知")
 
 
 def _cmd_check(ext_dir: Path, backup_dir: Path) -> int:
     _check_extension_dir(ext_dir)
     js_bytes, css_bytes = _read_files(ext_dir)
-    js_state = file_state(js_bytes, ORIGINAL_JS_SHA256, PATCHED_JS_SHA256)
+    js_state = _js_state(js_bytes)
     css_state = file_state(css_bytes, ORIGINAL_CSS_SHA256, PATCHED_CSS_SHA256)
     print(f"扩展：{ext_dir}")
     print(f"dist/extension.js：{_status_text(js_state)}")
@@ -183,6 +220,8 @@ def _cmd_check(ext_dir: Path, backup_dir: Path) -> int:
         return 1
     if js_state == css_state == "patched":
         print("状态：已打补丁；重载 VS Code 窗口后生效")
+    elif js_state == "old_patched" and css_state == "patched":
+        print("状态：旧版补丁；运行 --apply 更新滚动同步行锚点")
     elif js_state == css_state == "original":
         print("状态：未打补丁；运行 --apply 应用")
     else:
@@ -194,7 +233,7 @@ def _cmd_apply(ext_dir: Path, backup_dir: Path) -> int:
     _check_extension_dir(ext_dir)
     js_path, css_path = ext_dir / JS_REL, ext_dir / CSS_REL
     js_bytes, css_bytes = _read_files(ext_dir)
-    js_state = file_state(js_bytes, ORIGINAL_JS_SHA256, PATCHED_JS_SHA256)
+    js_state = _js_state(js_bytes)
     css_state = file_state(css_bytes, ORIGINAL_CSS_SHA256, PATCHED_CSS_SHA256)
     if "unknown" in (js_state, css_state):
         raise PatchError("扩展文件与 nettrash.md-vscode 1.7.0 的已知内容不匹配；可能已被更新或改过，未改动文件")
@@ -204,13 +243,21 @@ def _cmd_apply(ext_dir: Path, backup_dir: Path) -> int:
         print("补丁已存在，无需重复应用；重载 VS Code 窗口后生效。")
         print(f"备份目录：{backup_dir}")
         return 0
-    js_out = js_bytes if js_state == "patched" else patch_extension_js(js_bytes.decode("utf-8")).encode("utf-8")
+    if js_state == "patched":
+        js_out = js_bytes
+    elif js_state == "old_patched":
+        js_out = upgrade_extension_js(js_bytes.decode("utf-8")).encode("utf-8")
+    else:
+        js_out = patch_extension_js(js_bytes.decode("utf-8")).encode("utf-8")
     css_out = css_bytes if css_state == "patched" else patch_preview_css(css_bytes.decode("utf-8")).encode("utf-8")
     if sha256_bytes(js_out) != PATCHED_JS_SHA256 or sha256_bytes(css_out) != PATCHED_CSS_SHA256:
         raise PatchError("生成的补丁哈希不符，未写文件")
     js_path.write_bytes(js_out)
     css_path.write_bytes(css_out)
-    print("已打补丁；重载 VS Code 窗口后生效。")
+    if js_state == "old_patched":
+        print("已更新到新版补丁（保留滚动同步行锚点）；重载 VS Code 窗口后生效。")
+    else:
+        print("已打补丁；重载 VS Code 窗口后生效。")
     print(f"备份目录：{backup_dir}")
     return 0
 
@@ -219,7 +266,7 @@ def _cmd_revert(ext_dir: Path, backup_dir: Path) -> int:
     _check_extension_dir(ext_dir)
     js_path, css_path = ext_dir / JS_REL, ext_dir / CSS_REL
     js_bytes, css_bytes = _read_files(ext_dir)
-    js_state = file_state(js_bytes, ORIGINAL_JS_SHA256, PATCHED_JS_SHA256)
+    js_state = _js_state(js_bytes)
     css_state = file_state(css_bytes, ORIGINAL_CSS_SHA256, PATCHED_CSS_SHA256)
     if js_state == css_state == "original":
         print("当前就是未打补丁的原版，无需还原。")
