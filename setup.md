@@ -23,3 +23,16 @@ python md2pdf.py in.md out.pdf --profile summary --katex "D:\path\to\katex"
 | `pdftotext` | 手动抽查 PDF 文本；不是工具包依赖，也不供 `toc.py` 使用 | Git for Windows 自带，或单独安装 Poppler |
 | 中文字体 | 宋体、黑体 | 缺少时浏览器回退，版式会变 |
 | RDKit | `figures\smiles_to_img.py` 把 SMILES 画成结构式 | `python -m pip install rdkit`；只在生成结构式时需要 |
+
+## VS Code 预览（可选）
+
+在 VS Code 的 Markdown 预览里把 `<!-- 讲解 -->`／`<!-- /讲解 -->`、`<!-- 练习 -->`／`<!-- /练习 -->` 显示成米黄／浅蓝框，依赖第三方扩展 `nettrash.md-vscode` 1.7.0（显示名 md；许可与来源见 [THIRD-PARTY.md](THIRD-PARTY.md)），不随本仓库分发扩展。
+
+装好扩展后，在工具包目录运行：
+
+```powershell
+python vscode_md_patch.py --check
+python vscode_md_patch.py --apply
+```
+
+`--apply` 是默认动作，`--check` 只检查状态，`--revert` 用备份还原原版。打完补丁或还原后重载 VS Code 窗口生效。扩展升级会覆盖补丁，升级后重跑 `--apply`。脚本默认找 `~\.vscode\extensions\nettrash.md-vscode-1.7.0`，扩展装在别处用 `--ext-dir <目录>`；原文件备份在 `~\.study-notes-kit\vscode-md-backup\nettrash.md-vscode-1.7.0\`，可用 `--backup-dir` 指定。脚本只支持 1.7.0 原版或已打本补丁的版本，其他版本不匹配时直接报错、不改文件。

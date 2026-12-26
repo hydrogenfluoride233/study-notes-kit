@@ -3,7 +3,7 @@ MIT License
 Copyright (c) 2026 hydrogenfluoride233
 
 适用范围：本许可仅适用于本仓库由作者本人编写的代码文件——`md2pdf.py`、
-`toc.py`、`pdftext.py`、`pdfheads.py`、`tests/`、`figures/`、`katex/render.js`、
+`toc.py`、`pdftext.py`、`pdfheads.py`、`vscode_md_patch.py`、`tests/`、`figures/`、`katex/render.js`、
 `katex/package.json`、`katex/package-lock.json`、`css/`、`profiles/`。本仓库其余内容（`README.md`、
 `setup.md`、`总结规范.md`、`实验报告规范.md`、`样例-色谱第14章.md`、`样例-电化学第11章.md`、`THIRD-PARTY.md`）采用
 CC BY-NC-SA 4.0，见仓库根目录的 LICENSE。KaTeX 不入库，按它自己的 MIT 许可使用。

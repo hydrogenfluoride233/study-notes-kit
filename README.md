@@ -4,7 +4,7 @@
 
 学习笔记工具包，核心是把 Markdown 总结、实验报告排成 PDF：一份公共核心，每门课一套版式。
 
-课件插图与文字的抽取工具、SMILES 画结构式工具也在仓库里，见「读课件」「课件插图」「SMILES 画结构式」三节。
+课件插图与文字的抽取工具、SMILES 画结构式工具、VS Code 预览补丁也在仓库里，见「读课件」「课件插图」「SMILES 画结构式」「VS Code 预览」四节。
 
 写法正本见《总结规范》与《实验报告规范》。
 
@@ -123,13 +123,14 @@ md2pdf.py            核心
 toc.py               目录页码
 pdftext.py           抽 PDF 正文
 pdfheads.py          逐页首行（看课件节标题）
+vscode_md_patch.py   VS Code 预览补丁（nettrash.md-vscode 1.7.0）
 css/base.css         共用骨架
 profiles/            版式：summary、worksheet、labreport 各一套 toml + css
 katex/render.js      公式渲染（node，默认载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
 figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式
 setup.md             环境与安装
-tests/               核心解析的单元测试
+tests/               核心解析与补丁脚本的单元测试
 总结规范.md           总结的写法与结构
 实验报告规范.md       实验报告的版式、Markdown 写法与数据处理
 样例-色谱第14章.md    写法样例（作者重写，主锚）
@@ -167,13 +168,24 @@ python figures\smiles_to_img.py "O=C1CCCCCN1" "图\己内酰胺.png" --width 360
 
 输出扩展名决定格式（`.svg` 或 `.png`）；`--width`、`--height` 调整画布大小，默认 320×240。RDKit 只在用这个脚本时需要，见 [setup.md](setup.md)。
 
+## VS Code 预览
+
+VS Code 的 Markdown 预览里要显示讲解／练习色块，先安装第三方扩展 `nettrash.md-vscode` 1.7.0（显示名 md，MIT，见 [THIRD-PARTY.md](THIRD-PARTY.md)），再运行补丁脚本：
+
+```powershell
+python vscode_md_patch.py --check
+python vscode_md_patch.py --apply
+```
+
+`--apply` 默认，`--check` 只检查，`--revert` 还原原版；重载 VS Code 窗口后生效。扩展升级会覆盖补丁，升级后重跑 `--apply`。扩展装在非默认目录用 `--ext-dir <目录>`；原文件备份在 `~\.study-notes-kit\vscode-md-backup\nettrash.md-vscode-1.7.0\`。细节见 [setup.md](setup.md)。
+
 ## 测试
 
 ```powershell
 python -m unittest discover tests
 ```
 
-不需要 Node 和 Edge，只测解析：编号、讲解/练习块、星标节重编号、速查版删块、答题留白、行内标记与公式样式、专题分页、目录行。
+不需要 Node 和 Edge，只测解析与补丁脚本：编号、讲解/练习块、星标节重编号、速查版删块、答题留白、行内标记与公式样式、专题分页、目录行、VS Code 补丁。
 
 ## 现状
 
@@ -183,8 +195,8 @@ python -m unittest discover tests
 
 | 范围 | 许可 |
 |---|---|
-| 代码：`md2pdf.py`、`toc.py`、`pdftext.py`、`pdfheads.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
+| 代码：`md2pdf.py`、`toc.py`、`pdftext.py`、`pdfheads.py`、`vscode_md_patch.py`、`tests/`、`figures/`、`katex/render.js`、`katex/package*.json`、`css/`、`profiles/` | [MIT](LICENSE-code) |
 | 文档与样例：`README.md`、`setup.md`、`总结规范.md`、`实验报告规范.md`、`样例-色谱第14章.md`、`样例-电化学第11章.md`、`THIRD-PARTY.md` | [CC BY-NC-SA 4.0](LICENSE)（署名—非商业性使用—相同方式共享） |
-| 第三方内容：KaTeX、样例里引用的课件插图 | 各自原始许可，见 [THIRD-PARTY.md](THIRD-PARTY.md) |
+| 第三方内容：KaTeX、nettrash.md-vscode、样例里引用的课件插图 | 各自原始许可，见 [THIRD-PARTY.md](THIRD-PARTY.md) |
 
 复制或改编本仓库的文档时，按 CC BY-NC-SA 4.0 要署名、附协议链接、标明是否修改，并以相同协议发布改编版。
