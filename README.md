@@ -128,7 +128,7 @@ css/base.css         共用骨架
 profiles/            版式：summary、worksheet、labreport 各一套 toml + css
 katex/render.js      公式渲染（node，默认载入 mhchem）
 katex/package.json   依赖清单，node_modules 不入库
-figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式
+figures/             插图工具：render.ps1 渲染页、crop.py 裁图、checkedge.py 查贴边、smiles_to_img.py 画键线式、origin_style.py 实验报告 Origin 风格
 setup.md             环境与安装
 tests/               核心解析与补丁脚本的单元测试
 总结规范.md           总结的写法与结构
@@ -167,6 +167,25 @@ python figures\smiles_to_img.py "O=C1CCCCCN1" "辅助文档\02 逐步聚合\己�
 ```
 
 输出扩展名决定格式（`.svg` 或 `.png`）；`--width`、`--height` 调整画布大小，默认 320×240。RDKit 只在用这个脚本时需要，见 [setup.md](setup.md)。
+
+## 实验报告作图风格
+
+实验报告的 Matplotlib 图可用 `figures\origin_style.py` 的统一 Origin 风格：Times New Roman／STIXGeneral／SimSun 字体回退、无图内标题、刻度朝内、四边框、无网格、空心圆数据点、黑框图例。它只提供样式，不含实验数据：
+
+```python
+import sys
+sys.path.insert(0, r"D:\.学习资料\笔记工具包\figures")
+from origin_style import new_figure, savefig
+
+fig, ax = new_figure((8.2, 5.4))
+ax.scatter(x, y, facecolors="white", edgecolors="#1f4e79", label="实验数据")
+ax.set_xlabel("浓度 𝑐 / (mmol·L⁻¹)")
+ax.set_ylabel("电导率 𝜅 / (mS·cm⁻¹)")
+ax.legend(loc="upper left")
+savefig(fig, r"辅助文档\实验名\浓度-电导率图.png")
+```
+
+图中的物理量符号斜体、单位正体；坐标轴标签用纯文本 + Unicode 数学斜体，不要把中文和 `$...$` 混写；图例名称正体。完整规则见 [实验报告规范.md](实验报告规范.md) 四.4。
 
 ## VS Code 预览
 

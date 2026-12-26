@@ -23,6 +23,7 @@ python md2pdf.py in.md out.pdf --profile summary --katex "D:\path\to\katex"
 | `pdftotext` | 手动抽查 PDF 文本；不是工具包依赖，也不供 `toc.py` 使用 | Git for Windows 自带，或单独安装 Poppler |
 | 中文字体 | 宋体、黑体 | 缺少时浏览器回退，版式会变 |
 | RDKit | `figures\smiles_to_img.py` 把 SMILES 画成结构式 | `python -m pip install rdkit`；只在生成结构式时需要 |
+| Matplotlib | `figures\origin_style.py` 的实验报告 Origin 风格作图 | `python -m pip install matplotlib numpy`；只在画实验报告图时需要 |
 
 ## VS Code 预览（可选）
 
